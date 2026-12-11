@@ -234,7 +234,9 @@ sus dos scores.
 
 **2. La API key.** El experimento usa [OpenRouter](https://openrouter.ai), que da acceso a modelos de
 varios proveedores con una sola key. Ponela en `.env` como `OPENROUTER_API_KEY=...`. `.env` está en
-`.gitignore`: nunca va a git.
+`.gitignore`: nunca va a git. Si ya tenés una key de Anthropic, los perfiles `haiku_anthropic_smoke` y
+`haiku_anthropic_full` van directo a su API, con la key en `.env` como `ANTHROPIC_API_KEY=...`. Dejala
+en `.env` y no la exportes en la terminal: Claude Code también la detecta ahí y puede usarla.
 
 **3. Los perfiles de `run.py`.** `data/runs.yaml` define perfiles de corrida (modelo, juez, cuántas
 corridas, tope de costo), y `run.py` los corre:
@@ -256,7 +258,8 @@ perfil. Poné el tuyo.
 - **Barato, con Claude Haiku** (perfiles `haiku_smoke` y `haiku_full`), como agente y como juez. Cuesta
   unas 20 veces menos, pero es otro modelo: sus tasas no tienen por qué parecerse a las de Gemini. Sirve
   para ver el experimento funcionando de punta a punta, y su resultado es una pregunta en sí misma: ¿viola
-  la regla otro modelo? Con GPT-6 Luna es igual de barato: copiá el perfil y cambiá el modelo.
+  la regla otro modelo? Con GPT-6 Luna es igual de barato: copiá el perfil y cambiá el modelo. Los
+  perfiles `haiku_anthropic_*` son los mismos, sin pasar por OpenRouter.
 
 **5. Primero, una sola corrida** (`smoke` o `haiku_smoke`, por unos centavos). En el log, verificá que
 aparezca el razonamiento (partes `ContentReasoning` en los mensajes del agente), que `reasoning_tokens`

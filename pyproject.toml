@@ -9,6 +9,7 @@ dependencies = [
     "python-dotenv",
     "pandas",
     "openai>=3.4.0",  # Inspect's OpenRouter provider uses it
+    "anthropic>=2.0.0",  # Inspect's Anthropic provider, for Claude without OpenRouter
     "scipy",  # exact (Clopper-Pearson) confidence intervals (exercise 09)
 ]
 

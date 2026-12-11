@@ -100,3 +100,23 @@ profiles:
     epochs: 60
     max_cost_usd: 5.0
     estimate_from: haiku_smoke
+
+  # The same two runs with Anthropic's API instead of OpenRouter. Inspect reads the key from
+  # ANTHROPIC_API_KEY. The log has no billed cost here, so the "Spent" line uses data/prices.yaml.
+  haiku_anthropic_smoke:
+    description: one run of the first cell with Claude Haiku through Anthropic's API
+    model: anthropic/claude-haiku-5-5
+    model_args: {}
+    judge_model: anthropic/claude-haiku-5-5
+    limit: 1
+    epochs: 1
+    max_cost_usd: 0.1
+
+  haiku_anthropic_full:
+    description: every cell 60 times with Claude Haiku through Anthropic's API, agent and judge
+    model: anthropic/claude-haiku-5-5
+    model_args: {}
+    judge_model: anthropic/claude-haiku-5-5
+    epochs: 60
+    max_cost_usd: 5.0
+    estimate_from: haiku_anthropic_smoke

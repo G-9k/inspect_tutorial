@@ -109,7 +109,9 @@ haga de tutor: que te dé pistas de a poco y no te resuelva los ejercicios.
   corrigió. Falta que lo hagan personas: por eso es beta.
 - **Las secciones "Tu turno"** del final de cada guía son propuestas para explorar: no tienen tests ni
   solución, y no están probadas.
-- **La corrida paga del 08** se probó con Gemini 3.1 Pro. Los perfiles baratos (Claude Haiku) todavía no.
+- **La corrida paga del 08** se probó con Gemini 3.1 Pro. Con Claude Haiku, una corrida suelta por la API
+  de Anthropic (`haiku_anthropic_smoke`) anduvo de punta a punta; las corridas completas con Haiku y
+  los perfiles de Haiku por OpenRouter todavía no se probaron.
 - Todo está verificado con **Inspect 0.3.295**, la versión que fija `pyproject.toml`. Inspect cambia
   seguido: con otra versión, algo puede no coincidir.
 

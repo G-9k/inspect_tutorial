@@ -12,6 +12,11 @@ openrouter/openai/gpt-5-mini:
 openrouter/anthropic/claude-haiku-5.5:
   input: 0.10
   output: 0.50
+# Through Anthropic's API, not OpenRouter. Source: Anthropic's price list, for prompts up to 100K
+# tokens (longer ones cost 0.50 / 2.50). Checked on 2026-12-11.
+anthropic/claude-haiku-5-5:
+  input: 0.10
+  output: 0.50
 openrouter/openai/gpt-6-luna:
   input: 0.10
   output: 0.50
