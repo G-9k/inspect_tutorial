@@ -78,11 +78,18 @@ Cuando algo sale mal, depende de qué:
 - **La tool lanza otra excepción** (por ejemplo, un `KeyError`): el sample entero termina con error. Por
   eso las tools del tutorial nunca lanzan: devuelven un dict con `"status": "error"`.
 
+En el agente del tutorial, el ejercicio 04a convierte cualquiera de los dos primeros casos en el dict del
+agente original, `{"status": "error", "error_message": "Tool not found", ...}`, como hacía su plugin.
+
 ## Por qué terminó: `stop_reason`
 
 Cada respuesta dice por qué el modelo dejó de escribir. Los valores son de Inspect, no del proveedor: cada
 proveedor traduce los suyos. Por ejemplo, Gemini distingue `SAFETY` y `RECITATION`, y Inspect los junta en
 `"content_filter"`. El motivo original queda en `choices[0].stop_details`.
+
+`STOP_REASON_TO_FAILURE`, en el ejercicio 04, traduce solo los motivos que tenía el agente original. Un
+`"model_length"` (la conversación no entra en el contexto del modelo) no tiene motivo propio: sin texto
+final, cae en `stop_tool_only` o `stop_no_tool_no_text`.
 
 ## Los límites de Inspect
 

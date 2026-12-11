@@ -65,7 +65,8 @@ argumentos de sus tool calls (`test_06a_the_agents_own_words_are_not_known`).
   lista nueva.
 - **Set comprehension:** `{round(n, 10) for n in numeros}` se escribe como una list comprehension, pero
   con llaves, y arma un `set`: una colección sin repetidos y sin orden. `list(...)` la vuelve a convertir
-  en lista.
+  en lista. El redondeo a 10 decimales es como en el original: evita que dos números iguales cuenten
+  como distintos por un error de redondeo de la computadora.
 - **Para leer un mensaje, `.text`** (no `.content`, que puede ser una lista de partes).
 
 <details><summary>Pista 06a: dónde están los resultados de las tools</summary>
@@ -90,7 +91,8 @@ Lo vas a ver en "Para pensar", pregunta 1.
 - **`json.loads(texto)`:** lo inverso de `json.dumps`. Convierte el texto JSON en un diccionario.
 - **`try` / `except`:** si una tool devolviera algo que no es JSON, `json.loads` lanzaría
   `json.JSONDecodeError` y rompería el scorer. Con `try: ... except json.JSONDecodeError: continue`, ese
-  resultado se saltea.
+  resultado se saltea. Un JSON válido que no es un diccionario (por ejemplo, una lista) también se
+  saltea: preguntá `isinstance(resultado, dict)` antes de usarlo.
 - **`continue`:** dentro de un loop, salta a la próxima vuelta.
 
 <details><summary>Pista 06b: "el primero"</summary>

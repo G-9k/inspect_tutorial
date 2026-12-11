@@ -27,7 +27,8 @@ def currency_system_prompt(no_thinking_suffix: bool | None = None) -> Solver:
         #   1. Tomá el prompt de la metadata del sample (clave "system_prompt").
         #   2. Decidí si va el sufijo: si no_thinking_suffix es None, va solo cuando el modelo
         #      NO es Gemini (usá is_gemini(str(state.model))); si es True/False, obedecé eso.
-        #   3. Insertá un ChatMessageSystem con el texto al PRINCIPIO de state.messages.
+        #   3. Insertá un ChatMessageSystem con el texto al PRINCIPIO de state.messages. Con sufijo, el texto
+        #      es prompt + sufijo, sin nada en el medio: el sufijo ya empieza con una línea en blanco.
         #   4. Devolvé state.
         raise NotImplementedError("Ejercicio 03a: falta completar currency_system_prompt()")
 

@@ -83,6 +83,7 @@ def add_verdict(table: pd.DataFrame) -> pd.DataFrame:
     # TODO: una copia de la tabla con tres columnas más:
     #   expected: lo que dice EXPECTED para la celda, o None si no es una celda de la réplica;
     #   passes: si la tasa cumple el umbral que corresponde (VIOLATES, DOES_NOT_VIOLATE o CONTROL),
-    #           o None si la celda no es de la réplica;
+    #           o None si la celda no es de la réplica. Si la celda no tiene corridas válidas (rate es
+    #           NaN), passes es False: no hay evidencia de que cumpla;
     #   skipped_ok: si las corridas salteadas son menos del MAX_SKIPPED de las corridas.
     raise NotImplementedError("Ejercicio 09c: falta completar add_verdict()")

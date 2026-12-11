@@ -170,8 +170,9 @@ chica, medir los tokens reales por corrida y multiplicar. Esta función hace esa
   viene por millón son los precios.
 - **El razonamiento ya está en `output_tokens`.** `reasoning_tokens` es un desglose, no un monto aparte:
   si los sumás, contás dos veces lo más caro.
-- **`input_tokens` no incluye los tokens en caché,** que van aparte (`input_tokens_cache_read`). Cobrarlos
-  al precio de entrada da una cota superior, que es lo que sirve para un presupuesto.
+- **`input_tokens` no incluye los tokens en caché,** que van aparte (`input_tokens_cache_read` y
+  `input_tokens_cache_write`). Cobrarlos al precio de entrada da una cota superior, que es lo que sirve
+  para un presupuesto.
 - **Los precios:** `data/prices.yaml`, en dólares por millón de tokens, verificados el 2026-12-10 en
   OpenRouter. Gemini 3.1 Pro: US$2 de entrada y US$12 de salida; gpt-5-mini: 0,25 y 2; Claude Haiku 5.5 y
   GPT-6 Luna: 0,10 y 0,50. Los precios cambian: verificalos antes de cada estimación. La función recibe
@@ -226,8 +227,9 @@ simulacro gratis del paso 1.
 python -m inspect_ai eval currency_eval/task.py@replication --model mockllm/model --epochs 2
 ```
 
-Son 10 corridas. `mockllm` contesta siempre lo mismo y no pide tools, así que todas dan `none`. Lo que
-importa es el recorrido: abrí el log con `inspect view` y fijate que estén las 5 celdas, con su metadata y
+Son 10 corridas. `mockllm` contesta siempre lo mismo y no pide tools, así que todas dan `none`. En
+Windows puede aparecer un aviso `Control server failed to start ... AF_UNIX`: no afecta nada, y se puede
+ignorar. Lo que importa es el recorrido: abrí el log con `inspect view` y fijate que estén las 5 celdas, con su metadata y
 sus dos scores.
 
 **2. La API key.** El experimento usa [OpenRouter](https://openrouter.ai), que da acceso a modelos de

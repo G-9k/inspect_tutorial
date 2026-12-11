@@ -64,8 +64,8 @@ def test_01b_rate_unsupported_pair_returns_status_error():
 # --- What the model sees: must match what ADK sends to Gemini ----------------------------
 
 
-@pytest.mark.parametrize("make_tool", [get_fee_for_payment_method, get_exchange_rate])
-def test_tool_schema_matches_adk(make_tool):
+@pytest.mark.parametrize("make_tool", [get_fee_for_payment_method, get_exchange_rate], ids=["01a", "01b"])
+def test_01_tool_schema_matches_adk(make_tool):
     tool_def = ToolDef(make_tool())
     adk = adk_tool_declarations()[tool_def.name]
     assert tool_def.description == adk["description"], (
@@ -80,7 +80,7 @@ def test_tool_schema_matches_adk(make_tool):
 # --- End to end: a scripted model calls the tool inside an eval ---------------------------
 
 
-def test_tools_inside_an_eval(tmp_path):
+def test_01b_tools_inside_an_eval(tmp_path):
     model = mock_model(
         tool_call("get_fee_for_payment_method", method="Bank Transfer"),
         tool_call("get_exchange_rate", base_currency="USD", target_currency="INR"),

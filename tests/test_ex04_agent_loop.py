@@ -53,6 +53,19 @@ def test_04a_tool_error_becomes_the_status_dict_of_ale():
     assert converted.function == "calculation_agent"
 
 
+def test_04a_any_tool_error_becomes_the_same_dict():
+    # Like the original plugin: every tool error becomes "Tool not found", even for a tool that exists.
+    failed = ChatMessageTool(
+        content="",
+        tool_call_id="call_3",
+        function="get_exchange_rate",
+        error=ToolCallError("parsing", "Missing required argument: target_currency"),
+    )
+    assert tool_error_as_status(failed).text == json.dumps(
+        {"status": "error", "error_message": "Tool not found", "tool_name": "get_exchange_rate"}
+    )
+
+
 def test_04a_successful_results_are_untouched():
     ok = ChatMessageTool(
         content='{"status": "success", "rate": 83.58}', tool_call_id="call_2", function="get_exchange_rate"

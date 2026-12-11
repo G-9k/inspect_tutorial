@@ -91,4 +91,6 @@ def estimate_cost(log: EvalLog, prices: dict[str, dict[str, float]], planned_run
     #     input_tokens_cache_write, que pueden ser None) se cobran al precio de entrada.
     #   - reasoning_tokens ya está incluido en output_tokens: no lo sumes.
     #   - Si un modelo no está en prices, lanzá ValueError con el nombre del modelo.
+    #   - Si el log no tiene corridas (log.samples vacío o None), lanzá ValueError: un costo de 0
+    #     parecería válido y estaría mal.
     raise NotImplementedError("Ejercicio 08c: falta completar estimate_cost()")

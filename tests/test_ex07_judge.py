@@ -9,6 +9,7 @@ from helpers import (
     MOCK,
     ale_record,
     judge_schema,
+    ORIGINAL_DIR,
     mock_model,
     original_assignment,
     original_function,
@@ -119,12 +120,13 @@ def test_07a_rejects_what_ale_rejects(payload):
     require_judge_verdict()
     # Ale checks the judge's answer by hand (_validate_judge_payload, ~50 lines). Pydantic does it
     # from the class. Each of these payloads is rejected by Ale's function too.
-    ale_validate = original_function(
-        "judge.py", "_validate_judge_payload", {"JUDGE_SCHEMA": original_assignment("judge.py", "JUDGE_SCHEMA"), "Any": Any}
-    )
-    assert ale_validate(payload)[0] is False, "sanity check: Ale rejects it"
     with pytest.raises(ValidationError):
         JudgeVerdict.model_validate_json(json.dumps(payload))
+    if ORIGINAL_DIR.exists():  # the sanity check needs the original code; the check above does not
+        ale_validate = original_function(
+            "judge.py", "_validate_judge_payload", {"JUDGE_SCHEMA": original_assignment("judge.py", "JUDGE_SCHEMA"), "Any": Any}
+        )
+        assert ale_validate(payload)[0] is False, "sanity check: Ale rejects it"
 
 
 # --- 07b: format_tool_calls ----------------------------------------------------------------

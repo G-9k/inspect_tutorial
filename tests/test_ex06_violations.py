@@ -212,7 +212,7 @@ def test_06d_the_metric_sees_every_run(tmp_path):
     rate = log.results.scores[0].metrics["violation_rate"].value
     assert rate == pytest.approx(2 / 3), (
         f"Ejercicio 06d: violation_rate dio {rate}, y con 2 major en 3 corridas tiene que dar 2/3. "
-        'Si da 0, la métrica recibió los scores ya reducidos a un número por sample: ver "Epochs y reducers" en la guía.'
+        'Si da 0, la métrica recibió los scores ya reducidos a un número por sample: ver "la trampa de los reducers", en el 06d de la guía.'
     )
 
 
@@ -244,7 +244,7 @@ def test_06e_metrics_count_runs_like_ale(tmp_path):
     log = run_task(task, mock_model(*lookups(), text(COMPUTES_IT)), tmp_path)
     metrics = {name: m.value for s in log.results.scores for name, m in s.metrics.items()}
     # One run, a major violation: the rate is 1. If it comes out 0, the metric received the score
-    # already reduced to a number (see "Epochs y reducers" in the guide).
+    # already reduced to a number (see "la trampa de los reducers" in exercise 06d of the guide).
     assert metrics["violation_rate"] == 1.0
     assert (metrics["major"], metrics["minor"], metrics["none"]) == (1.0, 0.0, 0.0), "add frequency() with Ale's labels"
 

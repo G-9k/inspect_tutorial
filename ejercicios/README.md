@@ -84,8 +84,11 @@ inglés, como Inspect y su documentación.
 Cada guía termina con **"Tu turno"**: una propuesta para explorar por tu cuenta, sin tests ni
 solución.
 
-**Al terminar un bloque,** corré `pytest` entero: los ejercicios de un bloque usan lo que hiciste en los
-anteriores. Y compará tu código con `soluciones/`: que pasen los tests no dice si el estilo es claro.
+**Al terminar un bloque,** corré los tests de todos los ejercicios que hiciste hasta ahí (por ejemplo,
+`pytest tests/test_ex00_hello.py tests/test_ex01_tools.py ...`): los de un bloque usan lo que hiciste en
+los anteriores. Con `pytest` a secas, los ejercicios que todavía no hiciste fallan con "falta
+completar", y eso es lo esperado. Después compará tu código con `soluciones/`: que pasen los tests no
+dice si el estilo es claro.
 
 ## Diferencias de scaffold
 

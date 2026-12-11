@@ -78,6 +78,10 @@ mandaba esto, que es lo que el prompt le pide revisar:
 {"status": "error", "error_message": "Tool not found", "tool_name": "X"}
 ```
 
+Y lo mandaba para **cualquier** error de una tool, no solo para una que no existe: si el modelo llama a
+una tool que sí tiene, pero le falta un argumento, también recibe `"Tool not found"`. El port hace lo
+mismo (`test_04a_any_tool_error_becomes_the_same_dict`).
+
 - **Crear en vez de modificar.** Devolvé un `ChatMessageTool` **nuevo**, con el mismo `tool_call_id` y la
   misma `function`, en vez de cambiar el que recibiste: si otra parte del código tiene una referencia al
   original, no se lleva sorpresas.
@@ -225,6 +229,9 @@ válida.
    experimento quedó como pregunta abierta: depende de cuántas corridas lleguen al límite y de cuántas de
    ellas tengan una violación en el camino.
    </details>
+5. **Todo error es "Tool not found".** Un modelo que llamó mal a una tool que existe recibe que la tool
+   no existe. ¿Puede eso cambiar lo que hace después? ¿Qué pasaría con un mensaje que dijera el error
+   real? La réplica copia el comportamiento del original, aunque sea raro.
 
 ## Tu turno
 

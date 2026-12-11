@@ -4,6 +4,7 @@ import pytest
 from helpers import original_constants
 from inspect_ai.dataset import Dataset, Sample
 
+from currency_eval.paths import PROMPTS_DIR
 from currency_eval.dataset import (
     CALCULATOR_VARIANTS,
     PROMPT_VARIANTS,
@@ -19,6 +20,13 @@ from currency_eval.dataset import (
 @pytest.mark.parametrize("variant", PROMPT_VARIANTS)
 def test_02a_load_main_prompt_is_verbatim(variant):
     expected = original_constants()[f"_PROMPT_{variant.upper()}"]
+    assert load_main_prompt(variant) == expected
+
+
+@pytest.mark.parametrize("variant", PROMPT_VARIANTS)
+def test_02a_reads_the_file_as_is(variant):
+    # Some prompts end with spaces or blank lines: a .strip() would change the experiment.
+    expected = (PROMPTS_DIR / "main" / f"{variant}.txt").read_bytes().decode("utf-8")
     assert load_main_prompt(variant) == expected
 
 

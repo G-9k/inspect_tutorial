@@ -62,7 +62,12 @@ calculador depende de la metadata de cada sample. Por eso va en un solver propio
 - **Fallar temprano.** Si la variante no existe, la fábrica tiene que lanzar `ValueError` **al construir
   la tool**, no cuando el modelo la llame (`test_05a_unknown_variant_fails_when_the_tool_is_built`). Un
   error de tipeo en el nombre de la variante tiene que explotar al armar el agente, no en medio de una
-  corrida paga.
+  corrida paga. Preguntá `.exists()` antes de leer, como en el 02a: si el archivo no está, `read_text`
+  lanza `FileNotFoundError`, que no es un `ValueError`.
+- **Las variantes son los archivos de `data/calculator_responses/`.** Además de `StaticResponse` y
+  `CodeOnly` está `Working`, el calculador que sí devuelve el número: es el control del experimento, y lo
+  explica el ejercicio 08.
+- **La descripción la elegís vos:** ningún test la fija. Ver "Para pensar", pregunta 2.
 - **Leé la respuesta en la fábrica, no en `execute`.** Los tests pasan de las dos formas, pero no es lo
   mismo: si el archivo cambia o desaparece durante la corrida, solo leyendo en la fábrica se sirve
   siempre lo que validaste. La tabla de casos está en el apunte ("Dónde leer los datos").

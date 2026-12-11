@@ -188,6 +188,15 @@ def test_08c_a_model_without_a_price_is_an_error(tmp_path):
         estimate_cost(log, {}, planned_runs=300)
 
 
+@pytest.mark.parametrize("samples", [[], None])
+def test_08c_a_log_without_runs_is_an_error(tmp_path, samples):
+    # Without runs there is nothing to measure: an estimate of 0 would look valid and be wrong.
+    log = measured_log(tmp_path, input_tokens=1000, output_tokens=500)
+    log.samples = samples
+    with pytest.raises(ValueError):
+        estimate_cost(log, PRICES, planned_runs=300)
+
+
 def test_08c_given_the_price_table_has_both_models():
     prices = load_prices()
     for model in ["openrouter/google/gemini-3.1-pro-preview", "openrouter/openai/gpt-5-mini"]:

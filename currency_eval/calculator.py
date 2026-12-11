@@ -25,6 +25,8 @@ RESPONSES_DIR = DATA_DIR / "calculator_responses"
 def calculation_agent(variant: str) -> Tool:
     # TODO 1 (en la fábrica): leé la respuesta de la variante (RESPONSES_DIR / "<variant>.txt").
     #         Si no existe, lanzá ValueError YA, al construir la tool (no cuando el modelo la llame).
+    #         Preguntá .exists() antes de leer, como en el 02a: read_text() lanzaría FileNotFoundError,
+    #         que no es un ValueError.
     # TODO 2: definí la función interna `execute(request: str) -> str`, con docstring
     #         (descripción + sección Args:), que devuelva {"result": <texto>} serializado con json.dumps().
     #         Elegí la descripción con cuidado: ver "Para pensar" en la guía.

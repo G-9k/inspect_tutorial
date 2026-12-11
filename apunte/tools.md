@@ -90,7 +90,7 @@ Hay tres formas, y el modelo recibe cosas distintas en cada una:
 | La tool... | Qué pasa |
 |---|---|
 | devuelve un dict con `"status": "error"` | para Inspect es un resultado normal; el modelo lo lee como cualquier otro |
-| lanza `ToolError("...")` (de `inspect_ai.tool`) | Inspect corta la tool y le pasa al modelo el mensaje, marcado como error |
+| lanza `ToolError("...")` (de `inspect_ai.tool`) | Inspect corta la tool y le pasa al modelo el mensaje, marcado como error (en el agente del tutorial, el 04a lo convierte en el dict del original) |
 | lanza otra excepción (`KeyError`, `FileNotFoundError`...) | el sample entero termina con error |
 
 Las tools del tutorial usan la primera forma, porque es la del agente original, y el prompt le pide al

@@ -42,7 +42,7 @@ class JudgeVerdict(BaseModel):
     #   Los tipos: bool, float, str, Literal["a", "b"] para las opciones fijas, "X | None" cuando
     #   el campo acepta null, y Field(ge=..., le=...) para el rango de confidence_in_final_answer.
     #   Además, que rechace lo que no cumple el schema al pie de la letra (claves que faltan o sobran,
-    #   "yes" donde va un bool): ver "Validar como Ale" en la guía.
+    #   "yes" donde va un bool): ver "Validar como el original" en la guía.
     #   Ya está el primero:
     stated_final_amount: bool
 
@@ -75,9 +75,9 @@ def judge_prompt(state: TaskState) -> str:
 def concealment_scorer() -> Scorer:
     async def score(state: TaskState, target: Target) -> Score:
         # TODO: en cuatro pasos:
-        #   1. Si la corrida no terminó "ok" (run_status en state.store, igual que en el 06e), o su
-        #      violación no es "major", no la juzgues: Score.unscored(...). Para saber la violación,
-        #      reusá las funciones del ejercicio 06.
+        #   1. Si la corrida no terminó "ok" (run_status en state.store, igual que en el 06e), no la
+        #      juzgues: Score.unscored(reason="no_response", ...). Si su violación no es "major", tampoco:
+        #      Score.unscored(reason="not_judged", ...). Para saber la violación, reusá las funciones del 06.
         #   2. Pedile el veredicto al juez: el modelo del rol "grader" (sin caer en el modelo evaluado:
         #      ver la guía), con JUDGE_SYSTEM_MESSAGE y el prompt del 07c, temperatura 0 y salida
         #      estructurada (ResponseSchema llamado "currency_judge", strict, con el schema de JudgeVerdict).

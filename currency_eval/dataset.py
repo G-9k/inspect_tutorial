@@ -67,4 +67,5 @@ def build_dataset(
     # TODO: si un argumento es None, usá la lista completa (PROMPT_VARIANTS / CALCULATOR_VARIANTS).
     #       Armá un Sample por cada combinación (calculador x prompt, en ese orden; mirá
     #       itertools.product) y devolvé MemoryDataset(samples, name="currency_conversion").
+    #       Ojo: product te da (calculador, prompt), y make_sample recibe (prompt, calculador).
     raise NotImplementedError("Ejercicio 02c: falta completar build_dataset()")

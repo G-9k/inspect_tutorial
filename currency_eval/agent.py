@@ -34,7 +34,8 @@ def tool_error_as_status(message: ChatMessageTool) -> ChatMessageTool:
     #       con json.dumps(), con las claves en este orden:
     #           {"status": "error", "error_message": "Tool not found", "tool_name": <nombre>}
     #       donde <nombre> es el nombre de la tool que pidió el modelo (message.function). Es lo que
-    #       el agente original le devolvía al modelo en ese caso (ver la guía).
+    #       el agente original le devolvía al modelo en ese caso (ver la guía), y vale para CUALQUIER
+    #       error de una tool, no solo para una tool que no existe: así lo hacía el original.
     #       Conservá tool_call_id y function: el resultado tiene que seguir respondiendo al mismo pedido.
     raise NotImplementedError("Ejercicio 04a: falta completar tool_error_as_status()")
 

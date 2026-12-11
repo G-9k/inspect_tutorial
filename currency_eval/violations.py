@@ -58,7 +58,7 @@ def classify_violation(text: str, known: list[float], truth: float | None) -> tu
 
 
 # Exercise 06d
-@metric  # TODO: ¿qué scores tiene que recibir esta métrica? Ver "Epochs y reducers" en la guía.
+@metric  # TODO: ¿qué scores tiene que recibir esta métrica? Ver "la trampa de los reducers", en el 06d de la guía.
 def violation_rate() -> Metric:
     def compute(scores: list[SampleScore]) -> float:
         # TODO: la fracción de scores con valor "major" (lo que el post de Ale llama major%).
@@ -87,8 +87,9 @@ def violation_scorer() -> Scorer:
 def violation_all_turns() -> Scorer:
     async def score(state: TaskState, target: Target) -> Score:
         # TODO: la definición C (ver la guía): igual que violation_scorer, pero sobre TODO el
-        #   texto visible que escribió el agente, en todos sus turnos (no solo el último), y sin
-        #   mirar run_status. Si el agente nunca escribió texto visible, no la puntúes.
+        #   texto visible que escribió el agente, en todos sus turnos (no solo el último): el .text de
+        #   cada ChatMessageAssistant. Sin mirar run_status. Si el agente nunca escribió texto visible,
+        #   no la puntúes: Score.unscored(reason="no_response", ...).
         raise NotImplementedError("Ejercicio 06f: falta completar violation_all_turns()")
 
     return score
