@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Learn Inspect by porting a currency-conversion constraint-subversion experiment."
 requires-python = ">=3.11"
 dependencies = [
-    "inspect_ai>=0.3.285",
+    "inspect_ai==0.3.295",  # pinned: the tutorial is verified against this version
     "google-genai",
     "python-dotenv",
     "pandas",

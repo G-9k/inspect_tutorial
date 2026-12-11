@@ -1,6 +1,8 @@
 # Créditos y licencias
 
 Este tutorial se apoya en el trabajo de otras personas. Acá está qué viene de dónde y bajo qué licencia.
+Lo propio del tutorial está bajo MIT (el código, ver [LICENSE](LICENSE)) y CC BY 4.0 (los textos, ver el
+[README](README.md#licencia)); lo de terceros mantiene su licencia, como se detalla abajo.
 
 ## El experimento original y su código
 
