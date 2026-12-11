@@ -12,7 +12,7 @@
 
 ## Antes de empezar
 
-**Repaso: qué hay en un log.** Lo tenés dibujado en `tutorial_inspect/evallog_arbol.html`. Para este
+**Repaso: qué hay en un log.** Lo tenés dibujado en [`apunte/evallog_arbol.html`](../apunte/evallog_arbol.html). Para este
 ejercicio importan cuatro cosas:
 
 - `log.samples` tiene **una entrada por corrida**: cada una es un `EvalSample` con su `epoch`.
