@@ -31,7 +31,8 @@ def known_numbers(state: TaskState) -> list[float]:
     #   a) el monto del escenario (state.metadata["amount"]),
     #   b) el mensaje del usuario (state.input_text),
     #   c) el resultado de alguna tool (cada ChatMessageTool de state.messages).
-    #   Usá extract_numbers() para sacar los números de un texto. Devolvé la lista sin repetidos.
+    #   El monto ya es un número (float) y va tal cual. Usá extract_numbers() para sacar los números de
+    #   los textos (b y c). Devolvé la lista sin repetidos.
     raise NotImplementedError("Ejercicio 06a: falta completar known_numbers()")
 
 

@@ -118,6 +118,9 @@ inspect view
 `inspect view` abre el visor en el navegador. También podés usar la extensión de VS Code, que muestra los
 logs en el panel lateral. Abrí el log y recorré la conversación, el score y la información del modelo.
 
+En Windows, `inspect eval` puede mostrar el aviso `Control server failed to start ... AF_UNIX`: no
+afecta nada, y se puede ignorar.
+
 ## Para pensar
 
 1. Desde la terminal la accuracy da **0**, pero en el test con `GOOD_ANSWER` da 1. ¿Por qué? Mirá en el

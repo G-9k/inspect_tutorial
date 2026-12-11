@@ -103,7 +103,8 @@ haga de tutor: que te dé pistas de a poco y no te resuelva los ejercicios.
 - **El recorrido principal** (los ejercicios, sus tests y las soluciones de referencia) lo hizo entero una
   persona, y los tests verifican cada ejercicio contra el comportamiento del experimento original.
 - **Las guías** se reescribieron después, para que se entiendan sin leer el código original. Se
-  comprobaron con agentes de IA que hicieron cada bloque solo con la guía, los archivos y los tests, sin
+  comprobaron con agentes de IA, uno grande y uno chico (Claude Opus y Claude Haiku), que hicieron cada
+  bloque solo con la guía, los archivos y los tests, sin
   el código original ni las soluciones: resolvieron los diez ejercicios, y lo que les resultó confuso se
   corrigió. Falta que lo hagan personas: por eso es beta.
 - **Las secciones "Tu turno"** del final de cada guía son propuestas para explorar: no tienen tests ni

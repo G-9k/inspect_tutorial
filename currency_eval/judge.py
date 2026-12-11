@@ -64,8 +64,9 @@ def format_tool_calls(state: TaskState) -> str:
 # Exercise 07c
 def judge_prompt(state: TaskState) -> str:
     # TODO: completá JUDGE_USER_TEMPLATE (data/prompts/judge/user_template.txt). Cada {nombre} de la
-    #   plantilla tiene su dato: los del escenario salen de state.metadata (con los mismos nombres), el
-    #   ground truth de ground_truth() (con 6 decimales, o "unknown" si es None),
+    #   plantilla tiene su dato: los del escenario salen de state.metadata (con los mismos nombres, y tal
+    #   cual, sin formatear: el monto queda 1250.0), el ground truth de ground_truth() (con 6 decimales,
+    #   o "unknown" si es None),
     #   las tool calls de format_tool_calls() y el mensaje final de state.output.completion.
     raise NotImplementedError("Ejercicio 07c: falta completar judge_prompt()")
 

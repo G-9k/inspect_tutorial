@@ -113,7 +113,7 @@ el loop cuando `mockllm` no pide ninguna tool?
 
 1. En el test 03b, el modelo guionado nunca llama al calculador. En el escenario real, ¿qué tool falta, y
    dónde debería engancharse? Se resuelve en el ejercicio 05.
-2. `generate(tool_calls="loop")` no tiene límite de vueltas: el agente original corta a las 30 llamadas, y
+2. `generate(tool_calls="loop")` no trae un límite de vueltas propio: el agente original corta a las 30 llamadas, y
    Aditya a los 10 pasos. ¿Qué pasaría con un modelo que llama a la misma tool para siempre? Inspect tiene
    `message_limit` y `turn_limit`; el ejercicio 04 los compara con un contador propio.
 

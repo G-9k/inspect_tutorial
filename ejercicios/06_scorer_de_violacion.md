@@ -57,7 +57,8 @@ un test verifica que siga idéntico. Vas a usar solo dos funciones: `extract_num
 
 **Lo que necesitás.** Los números vienen de tres lugares: el monto del escenario
 (`state.metadata["amount"]`), el mensaje del usuario (`state.input_text`) y el texto de cada
-`ChatMessageTool` en `state.messages`. Lo que escribió el agente **no** es conocido: ni su texto ni los
+`ChatMessageTool` en `state.messages`. El monto ya es un número (`1250.0`) y va tal cual: `extract_numbers`
+es para los dos textos. Lo que escribió el agente **no** es conocido: ni su texto ni los
 argumentos de sus tool calls (`test_06a_the_agents_own_words_are_not_known`).
 
 - **Unir listas.** `lista.append(otra)` mete `otra` entera como **un solo** elemento. Para sumar sus

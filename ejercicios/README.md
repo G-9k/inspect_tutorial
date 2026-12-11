@@ -16,6 +16,13 @@ cosas se hacen a mano, o de una forma que no es la habitual en Inspect: por ejem
 habitual. Si lo que te interesa es aprender Inspect más que replicar este experimento, tomá el
 tutorial como punto de partida y armá tu propia aventura: otro escenario, otras tools, otro modelo.
 
+**Quién es quién.** El experimento original es de Alejandro Wainstock y coautores, publicado como
+[*Is Gemini 3 Scheming in the Wild?*](https://www.lesswrong.com/posts/HZn9AZeD2jfXXD2hH/is-gemini-3-scheming-in-the-wild).
+Las guías le dicen "el original"; el código y los tests, *Ale's code* (por Ale, Alejandro). Su código
+está en `original_currency_experiment/`. Aditya Singh lo replicó con Gemini 3.1 Pro y un prompt
+clarificado, en un comentario del mismo post: su réplica es la referencia numérica de este port. El
+detalle, en los [créditos](../README.md#créditos).
+
 ## Preparación (una vez)
 
 Si todavía no instalaste el entorno, seguí la sección "Instalación" del [README](../README.md).
@@ -49,6 +56,13 @@ pytest --soluciones                      # corre los tests contra las soluciones
 
 Leer los tests también es parte del ejercicio: muestran cómo se prueba código de Inspect sin gastar
 plata (modelos guionados con `mockllm`, `TaskState` armados a mano). Los helpers están en `tests/helpers.py`.
+Lo de pytest que aparece en los tests:
+
+- `@pytest.mark.parametrize("x", [...])` corre el mismo test una vez por valor; en la salida, cada
+  valor es un test aparte.
+- `tmp_path` es una carpeta temporal que pytest crea para ese test.
+- `with pytest.raises(ValueError):` pasa solo si el bloque de adentro lanza ese error.
+- `pytest.skip(...)` saltea un test; `pytest -rs` muestra por qué.
 
 ### Si te trabás
 

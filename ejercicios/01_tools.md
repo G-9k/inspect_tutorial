@@ -11,7 +11,7 @@
 - Portar las dos tools de dominio del agente original con el **mismo comportamiento** y la **misma
   descripción**.
 - Distinguir las dos formas en que una tool puede "fallar": devolver `{"status": "error"}` o lanzar
-  `ToolError`.
+  `ToolError` (en "Para pensar").
 
 ## Antes de empezar
 
@@ -56,7 +56,8 @@ calculador usar, en el ejercicio 05) va en la fábrica, que el modelo no ve.
 - **Funciones adentro de funciones.** `execute` está definida dentro de la fábrica y puede usar sus
   variables, aun después de que la fábrica terminó.
 - **`async def`.** Todas las tools son `async`. Para llamar a una a mano, fuera de Inspect:
-  `asyncio.run(tool(method="Bank Transfer"))` (mirá `call()` en el test).
+  `asyncio.run(tool(method="Bank Transfer"))` (mirá `call()` en el test). Por qué son `async`, en el
+  [apunte](../apunte/tools.md#async-def).
 - **`json.dumps(dict)`** convierte un diccionario en texto JSON. Las tools devuelven texto, no
   diccionarios.
 - **f-strings:** `f"Payment method '{method}' not found"` inserta el valor de `method` en el texto.
