@@ -11,7 +11,7 @@ es que acá el resultado es código que vamos a usar de verdad.
 
 ## Preparación (una vez)
 
-1. Activá el entorno (PowerShell, desde `AISAR/`):
+1. Activá el entorno (PowerShell, desde la carpeta del repo):
    ```powershell
    .venv\Scripts\activate
    ```
@@ -25,20 +25,37 @@ es que acá el resultado es código que vamos a usar de verdad.
 
 | Qué | Dónde |
 |---|---|
-| Guía de cada ejercicio (conceptos, pistas) | `ejercicios/NN_*.md` |
+| Guía de cada ejercicio: qué hacer, pistas y errores frecuentes | `ejercicios/NN_*.md` |
 | Código a completar (`TODO` + `NotImplementedError`) | `currency_eval/*.py` |
 | Tests | `tests/test_exNN_*.py` |
-| Mis soluciones (mirá solo si te trabás, o al final para comparar) | `soluciones/currency_eval/` |
+| Apunte de Inspect: la teoría, por tema | [`apunte/`](../apunte/) |
+| Soluciones de referencia (al final, para comparar) | `soluciones/currency_eval/` |
 
 ```powershell
 pytest tests/test_ex01_tools.py          # los tests de un ejercicio
 pytest tests/test_ex01_tools.py -k 01a   # solo una parte
 pytest                                   # todo
-pytest --soluciones                      # corre los tests contra mis soluciones
+pytest --soluciones                      # corre los tests contra las soluciones de referencia
 ```
 
 Leer los tests también es parte del ejercicio: muestran cómo se prueba código de Inspect sin gastar
 plata (modelos guionados con `mockllm`, `TaskState` armados a mano). Los helpers están en `tests/helpers.py`.
+
+### Si te trabás
+
+Antes de mirar la solución, subí de a un escalón:
+
+1. **El `TODO` y la sección del ejercicio en la guía.** Casi siempre la respuesta está ahí.
+2. **Las pistas plegadas** de la guía, de a una. Los "Errores frecuentes", también plegados, explican los
+   mensajes de error más comunes.
+3. **El apunte:** la página que enlaza la guía explica el porqué, sin resolver el ejercicio.
+4. **La solución de referencia,** en `soluciones/`. Mirá solo la función en la que te trabaste.
+
+### Idioma
+
+Lo que te habla a vos (las guías, el apunte, los `TODO`, los mensajes "falta completar") está en
+castellano. El código (nombres, docstrings, comentarios, mensajes de los tests) y los prompts están en
+inglés, como Inspect y su documentación.
 
 ## Itinerario
 

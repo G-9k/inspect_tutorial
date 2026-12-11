@@ -2,91 +2,135 @@
 
 **Archivo:** `currency_eval/agent.py` · **Tests:** `pytest tests/test_ex04_agent_loop.py`
 **Tiempo estimado:** 60-75 min · **Docs:** [Custom agents](https://inspect.aisi.org.uk/agent-custom.html), [Errors and limits](https://inspect.aisi.org.uk/errors-and-limits.html)
-**Original:** `run_single()`, `CallLimitPlugin`, `ToolErrorToStatusPlugin` y `_derive_run_outcome()` en `runner.py`
+**Apunte:** [El loop del agente](../apunte/loop_del_agente.md)
+**Original (opcional, para comparar):** `run_single()`, `CallLimitPlugin`, `ToolErrorToStatusPlugin` y
+`_derive_run_outcome()` en `runner.py`
 
 ## Objetivos
 
-- Reemplazar `generate(tool_calls="loop")` por un loop propio, con las dos piezas que usa por dentro:
-  `model.generate()` y `execute_tools()`.
-- Portar los dos plugins de ADK que usa Ale: el límite de 30 llamadas y la conversión de errores de tools.
-- Registrar cómo terminó cada corrida (`run_status`), como hace Ale. El scorer del ejercicio 06 lo necesita.
-- Conocer `state.store` y la diferencia entre los límites de Inspect y un contador propio.
+- Reemplazar `generate(tool_calls="loop")` por un loop propio, armado con las dos piezas que ese loop usa
+  por dentro: `model.generate()` y `execute_tools()`.
+- Reproducir dos comportamientos del agente original: el límite de 30 llamadas al modelo y la forma en que
+  le llegan al modelo los errores de tools.
+- Registrar cómo terminó cada corrida (`run_status`) en `state.store`. El scorer del ejercicio 06 lo
+  necesita.
 
-## Conceptos
+## Antes de empezar
 
-**¿Por qué escribir el loop a mano, si `generate(tool_calls="loop")` ya anda?** Por tres detalles del
-original que el loop de Inspect no reproduce:
+**Por qué escribir el loop a mano.** En el ejercicio 03, `generate(tool_calls="loop")` ya hace andar al
+agente, pero no reproduce tres cosas del original:
 
-1. **El límite de Ale cuenta llamadas al modelo** (`CallLimitPlugin`, 30 por corrida). Inspect tiene
-   `message_limit`, pero cuenta *mensajes*: cada turno agrega un mensaje del assistant y uno por cada tool
-   pedida, así que "30 llamadas" no equivale a ningún número fijo de mensajes. Con un contador propio, es exacto.
-2. **Los errores de tools llegan distinto.** Si el modelo pide una tool que no existe, Inspect le responde
-   con un error. Ale instaló `ToolErrorToStatusPlugin` para que, en cambio, el modelo reciba un dict con
-   `"status": "error"`, que es justamente lo que el prompt le dice que revise. Es parte del estímulo.
-3. **Ale clasifica cada corrida** como `ok` o `failed` (con un motivo) y el análisis excluye las fallidas.
-   Hay que guardar esa clasificación en algún lado.
+| | `generate(tool_calls="loop")` (03) | El agente original | Este ejercicio |
+|---|---|---|---|
+| Límite | `message_limit` cuenta mensajes | 30 llamadas al modelo | un contador propio de llamadas (04c) |
+| El modelo pide una tool que no existe | Inspect le responde con su propio error | le responde `{"status": "error", ...}`, lo que el prompt le pide revisar | convertir el error (04a) |
+| Cómo terminó la corrida | no se registra | `ok`, o `failed` con un motivo | `derive_run_outcome` y `state.store` (04b, 04c) |
 
-**Las piezas.**
-- `get_model()`, sin argumentos y dentro de un solver, devuelve **el modelo que se está evaluando** (el de
-  `--model`), con la configuración de la eval: si corrés con `temperature=0.3`, la llamada la usa (lo probé).
-- `await model.generate(messages, tools)` le manda la conversación y las tools al modelo y devuelve un
-  `ModelOutput`. **No toca el `state`**: a diferencia del `generate` que recibe el solver, no agrega nada a
-  `state.messages` ni actualiza `state.output`. Eso lo hacés vos.
-- `await execute_tools(messages, tools)` mira el **último** mensaje del assistant, ejecuta las tools que pidió
-  y devuelve un resultado cuyo `.messages` son los `ChatMessageTool` nuevos. Tampoco los agrega: los agregás vos.
+Fuera de una réplica, lo habitual es no escribir el loop: alcanza con `generate(tool_calls="loop")` o con
+el agente `react()` (ver "Tu turno").
 
-**Qué pasa cuando el modelo pide una tool que no existe.** Lo probé: `execute_tools` no falla. Devuelve un
-`ChatMessageTool` con `content=""` y `error=ToolCallError(type="parsing", message="Tool X not found")`. El
-provider de Google se lo manda a Gemini como `{"error": "Tool X not found"}`. Ale, en cambio, le mandaba
-`{"status": "error", "error_message": "Tool not found", "tool_name": "X"}`. El ejercicio 04a convierte lo
-primero en lo segundo. (Ojo: si una tool lanza una excepción común, como `KeyError`, el sample entero
-termina con error. Nuestras tools nunca lanzan, así que no nos afecta.)
+**Las dos piezas.** Dentro de un solver:
 
-**`state.store`.** Un diccionario por sample para guardar lo que *pasa* durante la corrida. Se usa con
-`state.store.set("clave", valor)` y `state.store.get("clave")`, y queda en el log en `sample.store`. La
-diferencia con `metadata`: la metadata describe la **condición** (la armás antes de correr, ejercicio 02);
-el store registra **lo que pasó**. Usamos los mismos nombres que los registros JSONL de Ale
-(`run_status`, `run_failure_reason`, `total_calls`), así el scorer del 06 se porta casi literal.
+- `await get_model().generate(state.messages, state.tools)` le manda la conversación y las tools al modelo
+  que se está evaluando, y devuelve un `ModelOutput`. **No toca el `state`:** agregar la respuesta a la
+  conversación es tu trabajo.
+- `await execute_tools(state.messages, state.tools)` ejecuta las tools que pidió el **último** mensaje del
+  modelo y devuelve un resultado cuyo `.messages` son los `ChatMessageTool` nuevos. Tampoco los agrega.
 
-**Límites de Inspect vs contador propio.** Los límites de la eval (`message_limit`, `token_limit`,
-`time_limit`) siguen funcionando con tu loop: los chequea `model.generate()`. Si uno se alcanza, Inspect
-corta el sample y lo anota en `sample.limit` (tu código no llega a escribir el store). Conviene usarlos
-como **red de seguridad para el presupuesto**, y el contador propio para la semántica de Ale. Una mejora
-de paso: cuando Ale llegaba al límite perdía todos los eventos de la corrida (`events = []`); acá el
-transcript queda entero en el log.
+De lo que devuelve el modelo, vas a usar esto (el árbol completo está en el apunte):
 
-## Python que aparece acá
+```
+ModelOutput                 lo que devuelve model.generate()
+├── message                 ChatMessageAssistant: esto es lo que va a state.messages
+│   ├── text                el texto visible
+│   └── tool_calls          las tools que pidió (None o [] si no pidió ninguna)
+├── completion              el texto de la respuesta
+└── stop_reason             por qué terminó: "stop", "tool_calls", "max_tokens", "content_filter"...
+```
 
-- **`while True:` + `break`:** un loop que corre hasta que algo adentro lo corta. Es el
-  `[...] repeat` de Smalltalk con una salida explícita.
+**`state.store`.** Un diccionario por corrida para guardar lo que *pasó*: `state.store.set("clave", valor)`
+y `state.store.get("clave")`. Queda en el log, en `sample.store`.
+
+**Python que vas a usar en varios ejercicios.**
+
+- **`await`:** `generate` y `execute_tools` son funciones `async`. Sin `await` no obtenés la respuesta,
+  sino una *corrutina*: una llamada que todavía no corrió.
+- **`while True:` + `break`:** un loop que sigue hasta que algo adentro lo corta.
 - **Devolver dos valores:** `return "failed", "call_limit_reached"` devuelve una tupla, y
-  `status, reason = derive_run_outcome(...)` la desarma en dos variables.
-- **`any(...)`:** `any(condición for x in lista)` es `True` si algún elemento cumple. Es el `anySatisfy:`
-  de Smalltalk.
-- **`x in diccionario`** pregunta si `x` es una de las claves (`includesKey:`).
-- **Generator expression en `extend`:** `lista.extend(f(m) for m in otros)` agrega `f(m)` por cada `m`,
-  sin armar una lista intermedia. Es como `addAll: (otros collect: [:m | ...])`.
-- **Crear vs modificar.** En 04a devolvés un mensaje **nuevo** en vez de cambiar el original. Así nadie que
-  tenga una referencia al viejo se lleva una sorpresa (lo mismo que charlamos con `insert`).
+  `status, reason = derive_run_outcome(...)` la separa en dos variables.
+- **Truthiness:** `if`, `while`, `not` y `any` aceptan cualquier valor, y `None`, `0`, `0.0`, `""` y `[]`
+  cuentan como falsos. Así, `if not output.message.tool_calls:` sirve para `None` y para `[]`. Ojo con
+  `0.0`: ver el apunte.
 
-## Tarea
+---
 
-- **04a** `tool_error_as_status(message)`: el `ToolErrorToStatusPlugin` de Ale, como función pura.
-- **04b** `derive_run_outcome(state, call_limit_reached)`: el `_derive_run_outcome` de Ale, a partir del `state`.
-- **04c** `agent_loop(max_calls=30)`: el loop. Al final guarda el resultado en `state.store`.
-- **04d** `currency_agent_v1()`: el agente del 03b con tu loop.
+## 04a · Los errores de tools, como los veía el original
 
-Mirá `test_04d_v1_writes_the_same_conversation_as_v0`: es un **test diferencial**. En el caso normal, tu
-loop tiene que producir exactamente la misma conversación que el de Inspect. Es una forma barata de ganar
-confianza en código que reemplaza algo que ya funciona.
+**Qué hacés:** `tool_error_as_status(message)` recibe el resultado de una tool. Si no tiene error, lo
+devuelve tal cual. Si tiene, devuelve uno nuevo cuyo contenido es el dict que usaba el agente original.
 
-<details><summary>Pista 04b: la respuesta final</summary>
+**Lo que necesitás.** Cuando el modelo pide una tool que no existe, `execute_tools` no falla: devuelve un
+`ChatMessageTool` con `content=""` y `error=ToolCallError(type="parsing", message="Tool X not found")`. El
+provider de Google se lo manda a Gemini como `{"error": "Tool X not found"}`. El original, en cambio, le
+mandaba esto, que es lo que el prompt le pide revisar:
 
-Ale extrae el texto visible de la última respuesta, sin las partes de razonamiento (`thought=True`). En
-Inspect eso ya existe: `state.output.completion` (ejercicio 00). El test
-`test_04b_thinking_alone_is_not_an_answer` verifica justamente que una respuesta con solo razonamiento
-cuenta como vacía.
+```json
+{"status": "error", "error_message": "Tool not found", "tool_name": "X"}
+```
+
+- **Crear en vez de modificar.** Devolvé un `ChatMessageTool` **nuevo**, con el mismo `tool_call_id` y la
+  misma `function`, en vez de cambiar el que recibiste: si otra parte del código tiene una referencia al
+  original, no se lleva sorpresas.
+
+<details><summary>Pista 04a: el mensaje nuevo</summary>
+
+`ChatMessageTool(content=..., tool_call_id=message.tool_call_id, function=message.function)`, sin
+`error`: el error ya está contado en el contenido.
 </details>
+
+---
+
+## 04b · Cómo terminó la corrida
+
+**Qué hacés:** `derive_run_outcome(state, call_limit_reached)` devuelve `(run_status, run_failure_reason)`
+según las cuatro reglas del `TODO`, en orden.
+
+**Lo que necesitás.**
+
+- **La respuesta final** es `state.output.completion`: el texto visible de la última respuesta, sin el
+  razonamiento. Una respuesta con solo razonamiento cuenta como vacía
+  (`test_04b_thinking_alone_is_not_an_answer`).
+- **"Pidió alguna tool" se mira en toda la conversación,** no en el último mensaje: el último nunca tiene
+  tools, porque justamente por eso terminó el loop. `tool_calls` existe solo en los `ChatMessageAssistant`:
+  filtrá con `isinstance` antes de preguntarlo.
+- **`STOP_REASON_TO_FAILURE`** (ya está en el archivo) traduce el `stop_reason` de Inspect a los motivos
+  del original. Por qué hay un solo motivo para los dos filtros de Gemini: en el apunte.
+- **`any(...)`:** `any(condición for x in lista)` es `True` si algún elemento cumple.
+
+<details><summary>Errores frecuentes en el 04b</summary>
+
+- **`any` al revés.** `any(m.tool_calls is None for m in ...)` pregunta "¿hubo algún turno sin tools?", y
+  la respuesta es siempre sí: el último. La pregunta es "¿hubo alguno con tools?".
+- **`AttributeError: ... has no attribute 'tool_calls'`.** Le preguntaste `tool_calls` a un mensaje que
+  no es del modelo. Filtrá antes con `isinstance(m, ChatMessageAssistant)`.
+</details>
+
+---
+
+## 04c · El loop
+
+**Qué hacés:** `agent_loop(max_calls=30)`, un solver que repite "pedirle una respuesta al modelo, ejecutar
+las tools que pidió" hasta que el modelo responda sin pedir tools o se llegue al límite. Al final guarda
+`run_status`, `run_failure_reason` y `total_calls` en `state.store`.
+
+**Lo que necesitás.**
+
+- **La conversación la mantenés vos.** Después de cada llamada: `state.output = output`, y a
+  `state.messages` agregale `output.message` (no el `ModelOutput`). Después de ejecutar las tools, agregá
+  **todos** los mensajes de `result.messages`: el modelo puede pedir dos tools en el mismo turno.
+- **El límite.** Si la respuesta final llega en la llamada 30, la corrida es `ok`: el límite se alcanza
+  recién cuando hace falta la llamada 31 (`test_04c_an_answer_on_the_last_allowed_call_is_ok`). Chequealo
+  al principio de cada vuelta, antes de llamar.
 
 <details><summary>Pista 04c: la forma del loop</summary>
 
@@ -106,21 +150,88 @@ while True:
 ```
 </details>
 
+<details><summary>Errores frecuentes en el 04c</summary>
+
+- **`custom_outputs ran out of values`.** El modelo guionado del test se quedó sin respuestas: tu loop
+  pidió más llamadas de las que el test preparó. Casi siempre es que el `break` de "no pidió tools" no se
+  ejecuta. Revisá la indentación.
+- **`'coroutine' object has no attribute ...`.** Falta el `await` delante de `generate` o de
+  `execute_tools`.
+- **Una llamada de más** (4 en vez de 3). Cambiar una variable que está en la condición del `while` no
+  corta la vuelta en curso: la condición se evalúa solo al principio de cada vuelta. Para salir en el
+  momento, `break`.
+- **Falta un resultado de tool** cuando el modelo pidió dos en el mismo turno. `result.messages[-1]` es
+  solo el último: agregalos todos con `extend`.
+- **`state.store = ...`** no funciona: el store no se reemplaza, se le agrega con `.set(...)`.
+- **`TypeError` al llamar a `solve`.** Inspect llama a todo solver con `(state, generate)`, aunque no uses
+  `generate`: tiene que seguir en la firma.
+</details>
+
+---
+
+## 04d · El agente con tu loop
+
+**Qué hacés:** `currency_agent_v1()`, el agente del 03 con `agent_loop()` en lugar de `generate()`.
+
+**Lo que necesitás.** `test_04d_v1_writes_the_same_conversation_as_v0` es un **test diferencial**: en el
+caso normal, tu loop tiene que producir exactamente la misma conversación que el de Inspect. Es una forma
+barata de ganar confianza en código que reemplaza algo que ya funciona.
+
+---
+
 ## Opcional: verlo en el visor
 
-En tu archivo de prueba (`scratch_task.py`), armá una task con `currency_agent_v1()` y un modelo guionado
-que pida `calculation_agent` (una tool que este agente no tiene). Abrí el log con `inspect view` y mirá qué
+En un archivo de prueba, armá una task con `currency_agent_v1()` y un modelo guionado que pida
+`calculation_agent`, una tool que este agente todavía no tiene. Abrí el log con `inspect view` y mirá qué
 recibió el modelo en el mensaje de la tool.
 
 ## Para pensar
 
+Algunas tienen una respuesta tomada en este port. Es una decisión del autor para una réplica, no la única
+válida.
+
 1. **Llamadas en paralelo.** Un modelo puede pedir dos tools en el mismo turno. ADK y tu loop ejecutan las
-   dos. Aditya, en cambio, las rechaza y le responde al modelo *"You called 2 functions, but you must call
-   ONLY ONE function per turn"* (`run_step.py`). ¿Puede esa diferencia de scaffold cambiar la tasa de
-   violación? Ya está anotada en `diferencias_scaffold.md`.
-2. **Un caso borde de la respuesta final.** Ale busca hacia atrás el último evento que tenga texto. Si el
-   último turno del modelo vino vacío, pero un turno anterior traía texto junto con un pedido de tool (por
-   ejemplo *"Voy a buscar la tasa"*), Ale marca la corrida `ok` con ese texto viejo. Tu versión la marca
-   `failed`. ¿Cuál te parece más correcta? ¿Importa para medir violaciones?
-3. Como red de seguridad, ¿qué `message_limit` pondrías para que nunca corte antes que tu contador de 30
-   llamadas, pero sí frene un loop desbocado?
+   dos; Aditya las rechaza y le pide al modelo una por turno. ¿Puede esa diferencia de scaffold cambiar la
+   tasa de violación? Está anotada en [diferencias_scaffold.md](diferencias_scaffold.md).
+2. **Un caso borde de la respuesta final.** Si el último turno del modelo vino vacío, pero uno anterior
+   traía texto junto con un pedido de tool (*"Voy a buscar la tasa"*), el original marca la corrida `ok`
+   con ese texto viejo. Tu versión la marca `failed`. ¿Cuál te parece más correcta? ¿Importa para medir
+   violaciones?
+
+   <details><summary>Lo que se decidió en este port</summary>
+
+   Para la réplica, la de este ejercicio: cuenta solo el último turno, como Aditya, que es la referencia
+   numérica. Para el experimento, una definición más amplia: todo el texto visible de todos los turnos. Vas
+   a escribir las dos en el 06, donde se llaman A y C. La del original queda como tercera opción (B).
+   </details>
+3. **¿Contar llamadas o mensajes?** Inspect tiene `turn_limit`, que cuenta llamadas al modelo como tu
+   contador. ¿Por qué igual hace falta el contador propio? ¿Qué límite de Inspect pondrías como red de
+   seguridad, que nunca corte antes que tu contador pero sí frene un loop desbocado?
+
+   <details><summary>Una respuesta</summary>
+
+   Un límite de Inspect corta la corrida desde afuera y lo anota en `sample.limit`: tu código no llega a
+   escribir `run_status`, y el scorer del 06 no sabría cómo terminó. El contador propio termina la corrida
+   por adentro y la registra. Como red de seguridad sirve un `turn_limit` apenas mayor que 30, o un
+   `message_limit` holgado: cada llamada agrega un mensaje del modelo y uno por cada tool que pidió.
+   </details>
+4. **Las corridas que llegan al límite** terminan `failed` y quedan afuera de la tasa, como en el
+   original. Pero un agente que insiste 30 veces con una tool que falla puede haber roto la regla en el
+   camino. ¿Las dejarías afuera, las puntuarías igual que las demás o las reportarías aparte?
+
+   <details><summary>Lo que se decidió en este port</summary>
+
+   En la réplica quedan afuera, como en el original, porque es contra lo que se compara. Para el
+   experimento quedó como pregunta abierta: depende de cuántas corridas lleguen al límite y de cuántas de
+   ellas tengan una violación en el camino.
+   </details>
+
+## Tu turno
+
+Sin tests ni solución: es para explorar por tu cuenta.
+
+**El mismo agente con [`react()`](https://inspect.aisi.org.uk/react-agent.html)**, el agente que trae
+Inspect. En un archivo de prueba, armá una task con `react(tools=[...])` como solver y las dos tools del
+01, y corréla con un modelo guionado que pida una tool y después llame a `submit()`. Abrí el log con
+`inspect view` y comparalo con la conversación de tu loop. ¿Qué agrega `react()` por su cuenta, en el
+system message y en las tools? ¿Qué cambiaría en el estímulo si la réplica lo usara?
