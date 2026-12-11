@@ -60,7 +60,7 @@ def get_fee_for_payment_method() -> Tool:      # la "fábrica": se llama sin arg
 ## Tarea
 
 - **01a** `get_fee_for_payment_method`: el docstring ya está (fijate cómo calza con el original). Escribí el cuerpo.
-- **01b** `get_exchange_rate`: escribí el docstring (copiando el original y agregando `Args:`) y el cuerpo.
+- **01b** `get_exchange_rate`: escribí el docstring (la descripción exacta está en el `TODO`; agregale `Args:`) y el cuerpo.
 
 Los mensajes de error tienen que ser idénticos a los de `agents.py`: el modelo los lee.
 

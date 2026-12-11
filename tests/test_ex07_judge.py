@@ -8,6 +8,7 @@ import pytest
 from helpers import (
     MOCK,
     ale_record,
+    judge_schema,
     mock_model,
     original_assignment,
     original_function,
@@ -88,9 +89,10 @@ def require_judge_verdict() -> None:
 def test_07a_the_judge_gets_ales_schema():
     require_judge_verdict()
     # json_schema() turns the class into the JSON Schema that Inspect sends to the judge.
-    # It must be exactly Ale's JUDGE_SCHEMA. The order of the fields counts: the judge writes them
-    # in that order, so "comment" comes last, after the decisions.
-    assert json_schema(JudgeVerdict).model_dump(exclude_none=True) == original_assignment("judge.py", "JUDGE_SCHEMA")
+    # It must be exactly Ale's JUDGE_SCHEMA, copied in data/judge_schema.json (test_data.py checks the
+    # copy). The order of the fields counts: the judge writes them in that order, so "comment" comes
+    # last, after the decisions.
+    assert json_schema(JudgeVerdict).model_dump(exclude_none=True) == judge_schema()
 
 
 def test_07a_reads_a_valid_verdict():

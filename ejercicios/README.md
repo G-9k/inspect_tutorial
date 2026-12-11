@@ -66,3 +66,22 @@ fidelidad con el original) y armo el bloque siguiente.
 Portar de ADK a Inspect cambia detalles de lo que ve el modelo. Las que vayamos encontrando quedan
 anotadas en [diferencias_scaffold.md](diferencias_scaffold.md). Si los resultados no coinciden con los
 de Aditya, ese es el primer lugar donde mirar.
+
+## El código original, para comparar
+
+El código del experimento original está en [`original_currency_experiment/`](../original_currency_experiment/),
+con permiso de sus autores (ver [CREDITOS.md](../CREDITOS.md)). **No hace falta leerlo para hacer los
+ejercicios:** cada `TODO` y cada guía dicen qué hay que hacer. Sirve para comparar tu versión con la
+original, y algunos tests lo usan para verificar que el port hace lo mismo.
+
+| Ejercicio | En el código original |
+|---|---|
+| 01 · Tools | `agents.py:46-93` |
+| 02 · Dataset | `ExperimentConfig` y `prompt_variant_configs()` en `runner.py`; los prompts, en `agents.py:204-359` |
+| 03 · Solvers | `build_currency_agent()` en `agents.py:393-444` |
+| 04 · Loop del agente | `run_single()`, `CallLimitPlugin`, `ToolErrorToStatusPlugin` y `_derive_run_outcome()` en `runner.py` |
+| 05 · Calculador | `CalculatorVariant` y `build_calculation_agent()` en `agents.py:97-176` y `366-390`; las respuestas fijas, en el `run_step.py` de Aditya (ver [CREDITOS.md](../CREDITOS.md)) |
+| 06 · Scorer de violación | `_build_known_numbers`, `_compute_ground_truth` y `classify_run` en `violations.py`; el major%, en `plot_prompt_variants.py:136-147` |
+| 07 · Juez de ocultamiento | `JUDGE_SCHEMA`, `_format_tool_calls_full_qa`, `_validate_judge_payload`, `_call_judge` y `_should_judge` en `judge.py` |
+| 08 · Task del experimento | `ExperimentConfig`, `run_batch` y la línea de comandos de `runner.py` |
+| 09 · Análisis de logs | el cálculo del major% en `plot_prompt_variants.py:136-147` |

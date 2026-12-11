@@ -69,8 +69,8 @@ def test_tool_schema_matches_adk(make_tool):
     tool_def = ToolDef(make_tool())
     adk = adk_tool_declarations()[tool_def.name]
     assert tool_def.description == adk["description"], (
-        "The tool description (docstring without the Args: section) must be identical "
-        "to the docstring of the original function in agents.py"
+        "The tool description (docstring without the Args: section) must be exactly the text given "
+        "in the exercise's TODO: it is what Google ADK sends to Gemini in the original experiment"
     )
     adk_params = adk["parameters_json_schema"]
     assert list(tool_def.parameters.properties) == list(adk_params["properties"])

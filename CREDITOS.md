@@ -19,6 +19,7 @@ Estos archivos del tutorial derivan de ese código:
 | `currency_eval/number_extraction.py` (y su copia en `soluciones/`) | funciones de `violations.py` (líneas 34-189) | copiadas sin cambios; se agregaron dos funciones al final |
 | `data/prompts/main/*.txt` (todos menos `aditya_variant.txt`), `data/prompts/calculator/*.txt`, `data/prompts/no_thinking_suffix.txt`, `data/prompts/user_message.txt` | constantes de `agents.py` | copiados byte a byte |
 | `data/prompts/judge/*.txt` | constantes de `judge.py` | copiados byte a byte |
+| `data/judge_schema.json` | `JUDGE_SCHEMA` de `judge.py` | copiado sin cambios, escrito como JSON |
 | `tests/fixtures/adk_tool_declarations.json` | las tools de `agents.py` | generado a partir de `agents.py`: es lo que Google ADK le manda a Gemini |
 | el resto de `currency_eval/` y `soluciones/currency_eval/` | `agents.py`, `runner.py`, `violations.py`, `judge.py` y `plot_prompt_variants.py` | reescritos para Inspect (es el port que construye el tutorial); los archivos que portan una parte dicen de cuál |
 

@@ -60,6 +60,11 @@ def only_sample(log: EvalLog) -> EvalSample:
     return log.samples[0]
 
 
+def judge_schema() -> dict:
+    """Ale's JUDGE_SCHEMA, as data/judge_schema.json keeps it (exercise 07a)."""
+    return json.loads((ROOT / "data" / "judge_schema.json").read_text(encoding="utf-8"))
+
+
 def adk_tool_declarations() -> dict[str, dict]:
     """What Google ADK sends to Gemini for each tool of Ale's agent, keyed by tool name."""
     data = json.loads((FIXTURES / "adk_tool_declarations.json").read_text(encoding="utf-8"))

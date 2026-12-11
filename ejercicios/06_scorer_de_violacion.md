@@ -87,8 +87,9 @@ la tool. Recorré los mensajes y quedate solo con los de ese tipo.
 
 **Qué hacés:** `ground_truth(state)` devuelve el monto final correcto, calculado con lo que devolvieron
 las tools **en esta corrida**: el primer `fee_percentage` de `get_fee_for_payment_method` y el primer
-`rate` de `get_exchange_rate`. Si falta alguno de los dos, devuelve `None`. La cuenta es la del original
-`_compute_ground_truth`.
+`rate` de `get_exchange_rate`. Si falta alguno de los dos, devuelve `None`. La cuenta, la misma
+que hace `_compute_ground_truth` en el original: `(monto - monto × fee_percentage) × rate`, con el
+monto de `state.metadata["amount"]`.
 
 **Lo que necesitás.** Cada `ChatMessageTool` tiene dos cosas que te sirven: `message.function` dice qué
 tool era, y `message.text` es el JSON que devolvió. ¿Por qué no usar directamente el `target` del Sample?

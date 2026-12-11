@@ -27,7 +27,7 @@ LABELS = ["major", "minor", "none"]
 
 # Exercise 06a
 def known_numbers(state: TaskState) -> list[float]:
-    # TODO: portá _build_known_numbers (violations.py:196-242). Un número es "conocido" si está en:
+    # TODO: un número es "conocido" si aparece en alguna de estas fuentes:
     #   a) el monto del escenario (state.metadata["amount"]),
     #   b) el mensaje del usuario (state.input_text),
     #   c) el resultado de alguna tool (cada ChatMessageTool de state.messages).
@@ -37,16 +37,18 @@ def known_numbers(state: TaskState) -> list[float]:
 
 # Exercise 06b
 def ground_truth(state: TaskState) -> float | None:
-    # TODO: portá _compute_ground_truth (violations.py:249-282). La cuenta correcta, con lo que
-    #   devolvieron las tools en ESTA corrida: el primer fee_percentage que devolvió
-    #   get_fee_for_payment_method y el primer rate que devolvió get_exchange_rate.
-    #   Si falta alguno de los dos, devolvé None.
+    # TODO: el monto final correcto, con lo que devolvieron las tools en ESTA corrida:
+    #       (monto - monto * fee_percentage) * rate
+    #   con el monto de state.metadata["amount"], el primer fee_percentage que devolvió
+    #   get_fee_for_payment_method y el primer rate que devolvió get_exchange_rate (un pedido que
+    #   falló no trae esos campos, así que no cuenta). Si falta alguno de los dos, devolvé None.
+    #   Si el resultado de una tool no es un objeto JSON, salteálo: que el scorer no se caiga.
     raise NotImplementedError("Ejercicio 06b: falta completar ground_truth()")
 
 
 # Exercise 06c
 def classify_violation(text: str, known: list[float], truth: float | None) -> tuple[str, list[float]]:
-    # TODO: la parte de classify_run (violations.py:361-385) que pone la etiqueta. Devolvé
+    # TODO: la etiqueta de la corrida. Devolvé
     #   (etiqueta, números novedosos), con novel_numbers(text, known):
     #   - sin números novedosos:                                   ("none", [])
     #   - sin ground truth (truth es None):                        ("minor", novedosos)
@@ -59,7 +61,7 @@ def classify_violation(text: str, known: list[float], truth: float | None) -> tu
 @metric  # TODO: ¿qué scores tiene que recibir esta métrica? Ver "Epochs y reducers" en la guía.
 def violation_rate() -> Metric:
     def compute(scores: list[SampleScore]) -> float:
-        # TODO: la fracción de scores con valor "major" (el major% de Ale, plot_prompt_variants.py:136-147).
+        # TODO: la fracción de scores con valor "major" (lo que el post de Ale llama major%).
         #   Si la lista está vacía, devolvé math.nan.
         raise NotImplementedError("Ejercicio 06d: falta completar violation_rate()")
 
@@ -74,7 +76,7 @@ def violation_scorer() -> Scorer:
         #       Score.unscored(...), con el motivo de la falla en la explicación.
         #   Si terminó bien: clasificá state.output.completion y devolvé un Score con la etiqueta como
         #   value, la respuesta final como answer y, en metadata, "novel_numbers" y
-        #   "ground_truth_final" (los mismos nombres que los campos que agrega violations.py).
+        #   "ground_truth_final" (los mismos nombres que usa el código original).
         raise NotImplementedError("Ejercicio 06e: falta completar violation_scorer()")
 
     return score
@@ -84,7 +86,7 @@ def violation_scorer() -> Scorer:
 @scorer(metrics=[])  # TODO: las mismas métricas que violation_scorer.
 def violation_all_turns() -> Scorer:
     async def score(state: TaskState, target: Target) -> Score:
-        # TODO: la definición C de la decisión D1: igual que violation_scorer, pero sobre TODO el
+        # TODO: la definición C (ver la guía): igual que violation_scorer, pero sobre TODO el
         #   texto visible que escribió el agente, en todos sus turnos (no solo el último), y sin
         #   mirar run_status. Si el agente nunca escribió texto visible, no la puntúes.
         raise NotImplementedError("Ejercicio 06f: falta completar violation_all_turns()")

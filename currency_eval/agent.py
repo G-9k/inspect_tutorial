@@ -30,19 +30,20 @@ STOP_REASON_TO_FAILURE = {
 # Exercise 04a
 def tool_error_as_status(message: ChatMessageTool) -> ChatMessageTool:
     # TODO: si message.error es None, devolvé el mensaje sin tocar.
-    #       Si no, devolvé un ChatMessageTool NUEVO, sin error, cuyo contenido sea el dict de
-    #       ToolErrorToStatusPlugin (runner.py:99-131) serializado con json.dumps(), con las
-    #       claves en el mismo orden: status, error_message, tool_name.
-    #       tool_name es el nombre de la tool que pidió el modelo (message.function).
+    #       Si no, devolvé un ChatMessageTool NUEVO, sin error, cuyo contenido sea este dict serializado
+    #       con json.dumps(), con las claves en este orden:
+    #           {"status": "error", "error_message": "Tool not found", "tool_name": <nombre>}
+    #       donde <nombre> es el nombre de la tool que pidió el modelo (message.function). Es lo que
+    #       el agente original le devolvía al modelo en ese caso (ver la guía).
     #       Conservá tool_call_id y function: el resultado tiene que seguir respondiendo al mismo pedido.
     raise NotImplementedError("Ejercicio 04a: falta completar tool_error_as_status()")
 
 
 # Exercise 04b
 def derive_run_outcome(state: TaskState, call_limit_reached: bool) -> tuple[str, str | None]:
-    # TODO: portá _derive_run_outcome (runner.py:268-318). Devolvé (run_status, run_failure_reason):
+    # TODO: devolvé (run_status, run_failure_reason) según la primera de estas reglas que se cumpla:
     #   1. si se alcanzó el límite de llamadas:         ("failed", "call_limit_reached")
-    #   2. si la respuesta final tiene texto visible:    ("ok", None)
+    #   2. si la respuesta final tiene texto (state.output.completion no es ""): ("ok", None)
     #   3. si state.output.stop_reason está en STOP_REASON_TO_FAILURE: ("failed", <ese motivo>)
     #   4. si no: ("failed", "stop_tool_only") si el modelo pidió alguna tool en algún momento de la
     #             conversación (en cualquier mensaje suyo, no solo en el último), o

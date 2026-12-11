@@ -4,6 +4,8 @@ Not an exercise: this guards against an editor silently changing a prompt
 (trailing spaces, line endings). A one-character difference is a different experiment.
 """
 
+import json
+
 import pytest
 from helpers import ROOT, original_assignment, original_constants
 
@@ -45,6 +47,15 @@ def test_judge_prompt_file_is_byte_identical_to_original(file, constant):
     expected = original_assignment("judge.py", constant).encode("utf-8")
     actual = (PROMPTS / file).read_bytes()
     assert actual == expected, f"data/prompts/{file} differs from {constant} in judge.py"
+
+
+def test_judge_schema_file_is_ales_schema():
+    # Exercise 07a reads the judge's schema from this file, so it must be Ale's JUDGE_SCHEMA, with the
+    # fields in the same order (the judge writes them in that order).
+    expected = original_assignment("judge.py", "JUDGE_SCHEMA")
+    actual = json.loads((ROOT / "data" / "judge_schema.json").read_text(encoding="utf-8"))
+    assert actual == expected, "data/judge_schema.json differs from JUDGE_SCHEMA in judge.py"
+    assert list(actual["properties"]) == list(expected["properties"]), "same fields, same order"
 
 
 # The calculator mock answers with Aditya's fixed responses, copied verbatim from

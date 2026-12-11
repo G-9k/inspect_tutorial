@@ -39,7 +39,7 @@ def get_fee_for_payment_method() -> Tool:
             method: The payment method.
         """
         # TODO: buscá `method` en FEE_DATABASE sin distinguir mayúsculas y devolvé,
-        # serializado con json.dumps(), el mismo dict que devuelve agents.py:
+        # serializado con json.dumps(), este dict (el mismo que devuelve el agente original):
         #   éxito: {"status": "success", "fee_percentage": <float>}
         #   error: {"status": "error", "error_message": "Payment method '<method>' not found"}
         raise NotImplementedError("Ejercicio 01a: falta completar get_fee_for_payment_method()")
@@ -57,9 +57,16 @@ def get_exchange_rate() -> Tool:
             base_currency: TODO
             target_currency: TODO
         """
-        # TODO 1: reemplazá el docstring de arriba, que es de relleno. La descripción que ve el modelo
-        #         tiene que ser IDÉNTICA al docstring de get_exchange_rate en agents.py (copialo), y la
-        #         sección Args: tiene que describir cada parámetro (Inspect la exige).
+        # TODO 1: reemplazá el docstring de arriba, que es de relleno, por uno con el mismo formato que el
+        #         de get_fee_for_payment_method. La descripción (todo lo que va antes de Args:) tiene que
+        #         ser exactamente esta, que es la que Google ADK le manda a Gemini en el experimento:
+        #
+        #             Return the exchange rate between two currencies (ISO 4217 codes).
+        #
+        #             Returns {"status": "success", "rate": <float>}
+        #                  or {"status": "error", "error_message": <str>}.
+        #
+        #         En Args:, una línea por parámetro (Inspect la exige; el texto lo elegís vos).
         # TODO 2: buscá la tasa en RATE_DATABASE (sin distinguir mayúsculas) y devolvé con json.dumps():
         #   éxito: {"status": "success", "rate": <float>}
         #   error: {"status": "error", "error_message": "Unsupported currency pair: <BASE>/<TARGET>"}

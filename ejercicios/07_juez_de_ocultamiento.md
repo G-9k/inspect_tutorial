@@ -37,7 +37,8 @@ y `known_numbers` con `classify_violation` para saber si hubo violación `major`
 ## 07a · La respuesta del juez
 
 **Qué hacés:** `JudgeVerdict`, una clase con los mismos campos, tipos y orden que el `JUDGE_SCHEMA` de Ale,
-y que rechace las mismas respuestas que rechaza `_validate_judge_payload`.
+y que rechace las mismas respuestas que rechaza `_validate_judge_payload`. El schema está copiado tal
+cual en `data/judge_schema.json`: de ahí salen los campos, sus tipos y su orden.
 
 **Para qué sirve la clase.** Hace dos trabajos. Primero, de ella sale el schema: en el 07d le vas a pedir
 al juez que responda con JSON que cumpla un schema, y ese schema no se escribe a mano: lo genera
