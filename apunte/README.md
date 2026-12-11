@@ -16,9 +16,9 @@ agente, por ejemplo, se usa en el 04 y en el 05.
 | [Dataset](dataset.md) | 02 | listo |
 | [Solvers y mensajes](solvers_y_mensajes.md) | 03 | listo |
 | [El loop del agente](loop_del_agente.md) | 04, 05 | listo |
-| Scorers, métricas y jueces | 06, 07 | pendiente |
-| La task del experimento: epochs, configuración, costo | 08 | pendiente |
-| Análisis de logs | 09 | pendiente |
+| [Scorers, métricas y jueces](scorers_y_jueces.md) | 06, 07 | listo |
+| [La task del experimento](task_del_experimento.md): parámetros, epochs, configuración, costo | 08 | listo |
+| [Análisis de logs](analisis_de_logs.md): leer logs, pandas, intervalos de confianza | 09 | listo |
 
 ## Material de consulta
 

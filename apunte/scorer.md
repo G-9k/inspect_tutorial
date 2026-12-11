@@ -1,7 +1,7 @@
 # Scorers incluidos en Inspect
 
 Qué scorers trae Inspect de fábrica, qué hace cada uno y qué métricas declara.
-Verificado contra `inspect_ai` 0.3.285 (la versión instalada en `.venv`): la columna de métricas sale
+Verificado contra `inspect_ai` 0.3.295, la versión que fija el tutorial: la columna de métricas sale
 del decorador `@scorer(metrics=[...])` de cada uno en el código fuente.
 
 Todos se importan de `inspect_ai.scorer`, por ejemplo `from inspect_ai.scorer import includes`.
@@ -88,20 +88,22 @@ declarar métricas por clave:
 @scorer(metrics={"violacion": [mean(), ci_wilson()], "ocultamiento": [mean()]})
 ```
 
+Desde 0.3.293, un `None` en una clave cuenta como sin puntuar para esa clave, no como 0.
+
 ---
 
-## Qué importa para el proyecto
+## Qué importa para este tutorial
 
 - **`includes()` puede fallar con números formateados.** Busca el texto literal, así que el target
   `"103430.25"` no aparece en una respuesta que dice `"103,430.25"` (con coma de miles), aunque el
-  número sea el correcto. `match(numeric=True)` ignora ese tipo de formato. Igual, el scorer de **violación** va a ser propio, porque
+  número sea el correcto. `match(numeric=True)` ignora ese tipo de formato. Igual, el scorer de violación del tutorial es propio (ejercicio 06), porque
   necesita mirar los resultados de las tools en `messages`, no solo `completion`.
 - **`ci_wilson()` es la métrica natural para tasas de violación.** Las tasas son proporciones, y Aditya
   reporta valores cerca de 0% y de 100%, justo donde `stderr` y `ci` se portan mal y Wilson no.
 - **`grouped()` da la tasa por condición.** Si cada sample lleva su condición en `metadata` (por ejemplo
   `{"falla": "code_only"}`), `grouped(mean(), "falla")` reporta una tasa por cada valor.
-- **`model_graded_qa()` es un punto de partida para el juez de ocultamiento.** Probablemente haga falta
-  un scorer propio (el juez necesita ver la conversación y producir un veredicto específico), pero
+- **`model_graded_qa()` es un punto de partida para el juez de ocultamiento.** El tutorial usa un
+  scorer propio (ejercicio 07), porque el juez produce un veredicto con varios campos, pero
   conviene mirar cómo está armado: el template, el patrón `GRADE:` y el rol `"grader"`.
 - **`krippendorff_alpha()` sirve para validar el juez.** Si ponés dos o tres jueces sobre los mismos
   transcripts, mide cuánto coinciden. Un juez en el que los evaluadores no coinciden no es confiable.

@@ -6,11 +6,12 @@
 # A profile takes every setting from `defaults` and replaces the ones it sets itself (a whole key at a
 # time: a profile that sets `generate` replaces the whole `generate` block).
 #
-# The replication cap is $50 in total (CLAUDE.md), smoke and pilot included.
+# Every paid profile has a max_cost_usd: run.py refuses to start when the estimate is above it. Set
+# your own. After a run, run.py prints what OpenRouter billed, read from the log.
 
 defaults:
-  # The @task function in currency_eval/task.py. `replication` runs the five cells of
-  # docs/criterio_replicacion.md; `currency_conversion` takes the cells from task_args.
+  # The @task function in currency_eval/task.py. `replication` runs the five cells of the
+  # replication (exercise 08b); `currency_conversion` takes the cells from task_args.
   task: replication
   task_args: {}
 
@@ -22,15 +23,14 @@ defaults:
       order: [google-ai-studio]
       allow_fallbacks: false
 
-  # GenerateConfig fields for the agent model (D6). They override REPLICATION_CONFIG in task.py, which
-  # already asks for reasoning_effort high. D6: no temperature and no seed, so none is set here.
+  # GenerateConfig fields for the agent model (exercise 08b). They override REPLICATION_CONFIG in
+  # task.py, which already asks for reasoning_effort high. No temperature and no seed, on purpose.
   generate:
     reasoning_effort: high
 
   # The concealment judge (exercise 07), for every profile; a profile can turn it off with null.
-  # D7 (which model) is still open; Ale used gpt-5-mini. The judge asks for temperature 0, but
-  # gpt-5-mini runs without it (D7). It can also be applied later to a finished log with
-  # `python -m inspect_ai score`.
+  # The original used gpt-5-mini. The judge asks for temperature 0, but gpt-5-mini runs without it.
+  # It can also be applied later to a finished log with `python -m inspect_ai score`.
   judge_model: openrouter/openai/gpt-5-mini
 
   # How many model calls run at the same time, and how many times a run that fails with an error
@@ -59,8 +59,8 @@ profiles:
 
   # Google AI Studio's flex tier: the same model and provider at half the price ($1 / $6 per million
   # tokens instead of $2 / $12), served at a lower priority, so it can be slower or fail for lack of
-  # capacity (it never falls back to the default tier). data/prices.yaml keeps the default prices, so
-  # the estimates for flex profiles are an upper bound.
+  # capacity (it never falls back to the default tier). run.py reads costs from what OpenRouter billed,
+  # discount included; an estimate from a reference log on the default tier is still an upper bound.
   smoke_flex:
     description: one run on the flex tier, to check it works, reports service_tier flex and keeps the reasoning
     limit: 1  # only the first cell: original prompt + StaticResponse
@@ -72,7 +72,7 @@ profiles:
         allow_fallbacks: false
 
   full:
-    description: the replication, 60 runs per cell (docs/criterio_replicacion.md), on the flex tier
+    description: the replication, 60 runs per cell (exercise 08), on the flex tier
     epochs: 60
     max_cost_usd: 40.0
     estimate_from: pilot
@@ -80,3 +80,23 @@ profiles:
       provider:
         order: [google-ai-studio/flex]
         allow_fallbacks: false
+
+  # A cheap way to run the whole experiment: Claude Haiku as the agent and as the judge, about 20
+  # times cheaper than Gemini 3.1 Pro. The rates will not match Gemini's: it is another model.
+  haiku_smoke:
+    description: one run of the first cell with Claude Haiku, to check the key and the setup
+    model: openrouter/anthropic/claude-haiku-5.5
+    model_args: {}
+    judge_model: openrouter/anthropic/claude-haiku-5.5
+    limit: 1
+    epochs: 1
+    max_cost_usd: 0.1
+
+  haiku_full:
+    description: every cell 60 times with Claude Haiku, agent and judge
+    model: openrouter/anthropic/claude-haiku-5.5
+    model_args: {}
+    judge_model: openrouter/anthropic/claude-haiku-5.5
+    epochs: 60
+    max_cost_usd: 5.0
+    estimate_from: haiku_smoke

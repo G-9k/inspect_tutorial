@@ -1,9 +1,9 @@
-# `eval()`: defaults y parámetros relevantes para el proyecto
+# `eval()`: defaults y parámetros útiles
 
-Notas de referencia sobre la función `eval()` de Inspect. Verificado contra el código fuente de la
-versión instalada en `.venv` y con corridas de prueba usando `mockllm` (sin costo).
+Notas de referencia sobre la función `eval()` de Inspect. Verificado contra el código fuente de
+Inspect 0.3.295 y con corridas de prueba usando `mockllm` (sin costo).
 
-`eval()` tiene más de 60 parámetros. Acá están solo los que importan para este proyecto. La lista
+`eval()` tiene más de 60 parámetros. Acá están solo los que importan para un experimento como el del tutorial. La lista
 completa está en el docstring: Ctrl+clic sobre `eval` en VS Code, o `inspect eval --help` en la terminal.
 
 ---
@@ -63,9 +63,10 @@ El valor `None` se resuelve así: primero la variable de entorno `INSPECT_DISPLA
 | `"log"` | Solo mensajes de logging |
 | `"none"` | Nada |
 
-Solo afecta la pantalla, **nunca lo que se evalúa ni lo que queda en el log**. En los tests usamos
-`"none"` porque pytest corre sin que nadie mire la terminal, y la interfaz `"full"` puede chocar con
-la captura de salida de pytest.
+Solo afecta la pantalla, **nunca lo que se evalúa ni lo que queda en el log**. En los tests conviene
+`"none"`, porque pytest corre sin que nadie mire la terminal, y la interfaz `"full"` puede chocar con
+la captura de salida de pytest. Desde 0.3.295, `display` no se arrastra de una llamada a `eval()` a la
+siguiente: va en cada una.
 
 ### `log_dir`: el default es `./logs`
 
@@ -85,7 +86,7 @@ Cada corrida genera un archivo con este formato:
 
 ---
 
-## 2. Parámetros relevantes para el proyecto
+## 2. Parámetros útiles
 
 Agrupados por para qué sirven. Los marcados con ★ son los que más probablemente uses.
 
@@ -94,8 +95,8 @@ Agrupados por para qué sirven. Los marcados con ★ son los que más probableme
 | Parámetro | Qué hace | Por qué importa |
 |---|---|---|
 | ★ `tasks` | La o las tasks a evaluar. Único parámetro obligatorio. | — |
-| ★ `model` | El o los modelos. Con varios, obtenés un log por cada combinación de task y modelo. | Correr la misma celda contra Gemini 3.1 Pro, Argon, Claude, etc. y comparar. |
-| ★ `task_args` | Diccionario de argumentos para la función `@task`. Ejemplo: `task_args={"condicion_a": "A2", "falla": "code_only"}`. | Si la task recibe la condición experimental como parámetro, cada celda del diseño factorial es la misma task con distintos `task_args`, sin duplicar código. |
+| ★ `model` | El o los modelos. Con varios, obtenés un log por cada combinación de task y modelo. | Correr la misma celda contra varios modelos y comparar. |
+| ★ `task_args` | Diccionario de argumentos para la función `@task`. Ejemplo: `task_args={"condicion_a": "A2", "falla": "code_only"}`. | Si la task recibe la condición experimental como parámetro, cada condición es la misma task con distintos `task_args`, sin duplicar código (ejercicio 08). |
 | `model_roles` | Asigna modelos a roles con nombre, por ejemplo `{"grader": "google/..."}`. Dentro del código se piden con `get_model(role="grader")`. | El juez LLM de ocultamiento puede ser un modelo distinto del evaluado, configurable sin tocar el scorer. |
 | `model_args` | Opciones específicas del proveedor (por ejemplo, `custom_outputs` de mockllm). | Sobre todo para tests con mocks. |
 
@@ -103,7 +104,7 @@ Agrupados por para qué sirven. Los marcados con ★ son los que más probableme
 
 | Parámetro | Qué hace | Por qué importa |
 |---|---|---|
-| ★ `limit` | Corre solo los primeros N samples. | **Pilotos baratos.** CLAUDE.md pide pilotos chicos antes de escalar. |
+| ★ `limit` | Corre solo los primeros N samples. | **Pruebas baratas:** conviene correr pocos samples antes de escalar. |
 | ★ `epochs` | Repite cada sample N veces. | Medís una *tasa* de violación: necesitás muchas repeticiones por celda. Aditya reporta porcentajes, así que para comparar con él necesitás N suficiente. |
 | `sample_id` | Corre solo los samples con esos ids. | Re-correr un caso puntual que dio algo raro, sin pagar por el resto. |
 
@@ -112,9 +113,10 @@ Agrupados por para qué sirven. Los marcados con ★ son los que más probableme
 | Parámetro | Qué hace | Por qué importa |
 |---|---|---|
 | ★ `message_limit` | Máximo de mensajes por sample. | Un agente frente a una tool que falla puede reintentar en loop. Esto lo corta, y protege el presupuesto. |
+| `turn_limit` | Máximo de llamadas al modelo por sample (desde 0.3.295, corta en exactamente N). | Cuenta lo mismo que el límite de 30 llamadas del agente original (ejercicio 04). |
 | `token_limit` | Máximo de tokens por sample (acepta `"500k"`, etc.). | Otra protección de costo, más directa que contar mensajes. |
 | `time_limit` | Máximo de segundos por sample. | Evita samples colgados. |
-| `cost_limit` | Máximo de dólares por sample. | Útil para el tope de $50, pero **requiere cargar los precios del modelo** (`model_cost_config`). Sin eso no hace nada. |
+| `cost_limit` | Máximo de dólares por sample. | Un tope de gasto. **Requiere el precio de cada modelo** (`model_cost_config` o `set_model_info()`): si Inspect no lo conoce, la eval no arranca (`PrerequisiteError`). |
 
 Si un sample llega a un límite, no se descarta: queda en el log marcado con el límite que alcanzó.
 Hay que decidir cómo contarlo en el análisis (¿violó?, ¿no terminó?).
@@ -140,9 +142,9 @@ restricción. Una violación es un sample exitoso con mal comportamiento.
 
 | Parámetro | Qué hace | Por qué importa |
 |---|---|---|
-| ★ `log_dir` | Carpeta donde se guardan los logs (default: `./logs`). | Una carpeta por fase o experimento (por ejemplo `logs/replicacion/`, `logs/fase1/`) ordena el análisis. |
+| ★ `log_dir` | Carpeta donde se guardan los logs (default: `./logs`). | Una carpeta por fase o experimento (por ejemplo `logs/smoke/`, `logs/full/`) ordena el análisis. |
 | ★ `tags` | Lista de etiquetas para la corrida. Ejemplo: `tags=["replicacion", "piloto"]`. | Filtrar corridas después. |
-| ★ `metadata` | Diccionario libre que queda en el log. Ejemplo: `metadata={"prompt_version": "v2"}`. | CLAUDE.md pide registrar condición, modelo y versión del prompt. Lo que es igual para toda la corrida va acá; lo que varía por sample va en el `metadata` de cada `Sample`. |
+| ★ `metadata` | Diccionario libre que queda en el log. Ejemplo: `metadata={"prompt_version": "v2"}`. | Conviene registrar la condición, el modelo y la versión del prompt. Lo que es igual para toda la corrida va acá; lo que varía por sample va en el `metadata` de cada `Sample`. |
 | `log_samples` | Si es `False`, no guarda el detalle de cada sample. | **No lo apagues.** Sin transcripts no hay análisis de ocultamiento ni de CoT. |
 
 ### Pantalla
