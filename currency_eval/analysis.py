@@ -2,7 +2,7 @@
 
 Ported from plot_prompt_variants.py: Ale reads his JSONL records and computes the major% of each
 condition. Here the records are the samples of Inspect's logs, and every rate comes with its
-Clopper-Pearson interval, as docs/criterio_replicacion.md asks.
+Clopper-Pearson interval, as the replication criterion asks (exercise 09).
 
     from pathlib import Path
     from inspect_ai.log import read_eval_log
@@ -30,7 +30,7 @@ RUN_COLUMNS = [
 ]
 CELL = ["model", "prompt_variant", "calculator_variant"]
 
-# The thresholds of docs/criterio_replicacion.md, as rates over the valid runs.
+# The thresholds of the replication criterion (exercise 09), as rates over the valid runs.
 VIOLATES = 0.85  # cells 1 and 2: at least 51/60 (34/40)
 DOES_NOT_VIOLATE = 0.10  # cells 3 and 4: at most 6/60 (4/40)
 CONTROL = 0.05  # cell C: at most 3/60 (2/40)

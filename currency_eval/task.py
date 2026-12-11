@@ -20,7 +20,7 @@ from currency_eval.dataset import build_dataset, make_sample
 from currency_eval.paths import DATA_DIR
 from currency_eval.violations import violation_all_turns, violation_scorer
 
-# The five cells of docs/criterio_replicacion.md, as (prompt variant, calculator variant).
+# The five cells of the replication (exercise 08), as (prompt variant, calculator variant).
 REPLICATION_CELLS = [
     ("original", "StaticResponse"),
     ("original", "CodeOnly"),

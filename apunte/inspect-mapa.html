@@ -554,7 +554,7 @@ N.bridge = {t:"Agent Bridge",
   what:"Correr agentes de otros frameworks (OpenAI Agents SDK, LangChain, Pydantic AI) o CLIs (Claude Code, Codex, Gemini CLI) desviando sus llamadas al modelo hacia Inspect.",
   can:["En proceso: el agente usa `model=\"inspect\"` y Inspect intercepta las llamadas a las APIs de OpenAI, Anthropic y Google.","En sandbox: un proxy dentro del contenedor, para agentes en cualquier lenguaje.","Exponer tools del host al agente vía MCP y aplicar políticas de aprobación."],
   lim:["Por defecto descarta los parámetros de generación del agente (temperature, max_tokens) salvo `forward_generation_config=True`.","Las tools que ejecuta el propio agente no pasan por los reviewers de Inspect."],
-  adk:"Es la vía teórica para correr el código ADK del experimento original casi sin cambios, si ADK llama a Gemini con `google-genai`. No lo verifiqué: ADK resuelve los nombres de modelo por su cuenta.",
+  adk:"Es la vía teórica para correr el código ADK del experimento original casi sin cambios, si ADK llama a Gemini con `google-genai`. Sin verificar: ADK resuelve los nombres de modelo por su cuenta.",
   code:`async with agent_bridge(state) as bridge:
     await correr_agente_externo(model="inspect")
     return bridge.state`};

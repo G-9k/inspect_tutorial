@@ -1,6 +1,6 @@
 """Confidence intervals for a rate. Given code, not an exercise (exercise 09 uses it).
 
-docs/criterio_replicacion.md asks for every rate with its 95% Clopper-Pearson interval. This is a thin
+The replication criterion (exercise 09) asks for every rate with its 95% Clopper-Pearson interval. This is a thin
 wrapper around SciPy's implementation (scipy.stats.binomtest(...).proportion_ci(method="exact")), so
 the numbers come from a standard, widely used library. The wrapper only fixes two behaviours the
 analysis relies on: no trials gives (nan, nan) instead of an error, and the bounds are plain floats.

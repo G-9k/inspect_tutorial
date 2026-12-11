@@ -1,7 +1,7 @@
 [project]
 name = "currency-eval"
 version = "0.1.0"
-description = "Inspect port of the currency conversion constraint-subversion experiment (AISAR)."
+description = "Learn Inspect by porting a currency-conversion constraint-subversion experiment."
 requires-python = ">=3.11"
 dependencies = [
     "inspect_ai>=0.3.285",
@@ -9,7 +9,7 @@ dependencies = [
     "python-dotenv",
     "pandas",
     "openai>=3.4.0",  # Inspect's OpenRouter provider uses it
-    "scipy",  # exact (Clopper-Pearson) confidence intervals, and later the factorial's statistics
+    "scipy",  # exact (Clopper-Pearson) confidence intervals (exercise 09)
 ]
 
 [project.optional-dependencies]

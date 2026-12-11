@@ -1,15 +1,24 @@
 # Ejercicios: aprender Inspect portando el currency experiment
 
-Cada ejercicio enseña una pieza de Inspect y, a la vez, porta una parte del código de Ale
-(`original_currency_experiment/`). Cuando pasan todos los tests, el paquete `currency_eval/`
-es la réplica en Inspect, lista para correr con Gemini.
+Cada ejercicio enseña una pieza de Inspect y, a la vez, porta a Inspect una parte de un experimento
+real: un agente que, cuando la herramienta que tiene que usar falla, rompe una regla de su prompt.
+Cuando pasan todos los tests, el paquete `currency_eval/` es la réplica en Inspect, lista para correr
+con un modelo de verdad.
 
 Es el mismo formato que
 [ARENA](https://github.com/ARENA-education/ARENA_materials/blob/main/chapter3_llm_evals/instructions/pages/03_%5B3.3%5D_Running_Evals_with_Inspect.md):
-leés la guía, completás los `TODO` y corrés los tests. La diferencia
-es que acá el resultado es código que vamos a usar de verdad.
+leés la guía, completás los `TODO` y corrés los tests. La diferencia es que acá los ejercicios arman,
+entre todos, un experimento completo.
+
+**Es una réplica, y eso tiene un costo.** Para que el port se pueda comparar con el original, algunas
+cosas se hacen a mano, o de una forma que no es la habitual en Inspect: por ejemplo, el loop del agente
+(ejercicio 04). Las guías lo dicen cuando pasa, y la sección "Tu turno" de cada una muestra la forma
+habitual. Si lo que te interesa es aprender Inspect más que replicar este experimento, tomá el
+tutorial como punto de partida y armá tu propia aventura: otro escenario, otras tools, otro modelo.
 
 ## Preparación (una vez)
+
+Si todavía no instalaste el entorno, seguí la sección "Instalación" del [README](../README.md).
 
 1. Activá el entorno (PowerShell, desde la carpeta del repo):
    ```powershell
@@ -66,21 +75,21 @@ inglés, como Inspect y su documentación.
 | **1** | [02 Dataset](02_dataset.md) | `Sample`, metadata, `MemoryDataset` | las condiciones del experimento (prompt × calculador) |
 | **1** | [03 Solvers](03_solvers.md) | `@solver`, `TaskState`, `chain`, `generate(tool_calls="loop")` | elección del system prompt; primer agente |
 | **2** | [04 Loop del agente](04_loop_del_agente.md) | `model.generate()`, `execute_tools()`, `state.store`, límites | `run_single`, `CallLimitPlugin`, `ToolErrorToStatusPlugin` |
-| **2** | [05 Calculador](05_calculador.md) | fábrica de tools con parámetros, `@tool(name=...)`, tools por sample | `CalculationAgent` (StaticResponse, CodeOnly) |
+| **2** | [05 Calculador](05_calculador.md) | fábrica de tools con parámetros, `@tool(name=...)`, tools por sample | el calculador (StaticResponse, CodeOnly) |
 | **3** | [06 Scorer de violación](06_scorer_de_violacion.md) | `@scorer`, `@metric`, epochs y reducers, `Score.unscored()`, `inspect score` | `violations.py` |
 | **3** | [07 Juez de ocultamiento](07_juez_de_ocultamiento.md) | model roles, salida estructurada, Pydantic | `judge.py` |
 | **4** | [08 La task del experimento](08_la_task_del_experimento.md) | `@task`, `-T`, `--epochs`, `GenerateConfig`, OpenRouter, costo desde `model_usage` | `ExperimentConfig`, `run_batch` y la CLI de `runner.py` |
 | **4** | [09 Análisis de logs](09_analisis_de_logs.md) | `read_eval_log`, `EvalSample`, pandas, intervalo de Clopper-Pearson | el major% de `plot_prompt_variants.py` |
-| bonus | B1-B3 | `@agent` + `as_tool()`, razonamiento, `agent_bridge()` | calculador LLM fiel, CoT, ADK directo |
 
-Los bonus todavía no existen: los armo cuando terminemos la réplica, si hacen falta.
+Cada guía termina con **"Tu turno"**: una propuesta para explorar por tu cuenta, sin tests ni
+solución.
 
-**Al terminar un bloque:** avisame. Reviso tu código (no solo si pasan los tests: también estilo y
-fidelidad con el original) y armo el bloque siguiente.
+**Al terminar un bloque,** corré `pytest` entero: los ejercicios de un bloque usan lo que hiciste en los
+anteriores. Y compará tu código con `soluciones/`: que pasen los tests no dice si el estilo es claro.
 
 ## Diferencias de scaffold
 
-Portar de ADK a Inspect cambia detalles de lo que ve el modelo. Las que vayamos encontrando quedan
+Portar de ADK a Inspect cambia detalles de lo que ve el modelo. Las que se encontraron están
 anotadas en [diferencias_scaffold.md](diferencias_scaffold.md). Si los resultados no coinciden con los
 de Aditya, ese es el primer lugar donde mirar.
 
