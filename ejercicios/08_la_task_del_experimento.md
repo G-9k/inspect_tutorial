@@ -259,7 +259,10 @@ perfil. Poné el tuyo.
   unas 20 veces menos, pero es otro modelo: sus tasas no tienen por qué parecerse a las de Gemini. Sirve
   para ver el experimento funcionando de punta a punta, y su resultado es una pregunta en sí misma: ¿viola
   la regla otro modelo? Con GPT-6 Luna es igual de barato: copiá el perfil y cambiá el modelo. Los
-  perfiles `haiku_anthropic_*` son los mismos, sin pasar por OpenRouter.
+  perfiles `haiku_anthropic_*` son los mismos, sin pasar por OpenRouter y **sin juez**: con Inspect
+  0.3.295, la API de Anthropic rechaza el esquema del juez (los dos campos que pueden ser `null`, con
+  `anyOf`). Es un ejemplo de algo que el apunte avisa: la salida estructurada no funciona igual en todos
+  los proveedores. El juez se puede aplicar después, con otro proveedor, con `inspect score`.
 
 **5. Primero, una sola corrida** (`smoke` o `haiku_smoke`, por unos centavos). En el log, verificá que
 aparezca el razonamiento (partes `ContentReasoning` en los mensajes del agente), que `reasoning_tokens`

@@ -187,6 +187,14 @@ la llamada: `generate(mensajes, config=GenerateConfig(...))`.
 Aunque la API obligue a cumplir el schema, conviene validar la respuesta: no todos los providers lo
 garantizan, el juez puede cambiar, y un modelo guionado no obliga a nada.
 
+Tampoco todos los providers aceptan cualquier schema. El del juez de este experimento tiene dos campos que
+pueden ser `null`, y `json_schema` los escribe con `anyOf`. Con Inspect 0.3.295, el provider de Anthropic
+le agrega `additionalProperties: false` a cada parte del schema, también adentro de esos `anyOf`, y la API
+de Anthropic lo rechaza con un 400 (*"For 'anyOf', 'additionalProperties' is not supported"*). Por eso los
+perfiles que van directo a Anthropic corren sin juez (ejercicio 08). Un error así no aparece con
+`mockllm`: se ve recién con el modelo real, y por eso conviene probar el juez con una sola llamada antes
+de una corrida grande.
+
 ## Validar con Pydantic
 
 ```python

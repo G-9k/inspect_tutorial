@@ -103,20 +103,23 @@ profiles:
 
   # The same two runs with Anthropic's API instead of OpenRouter. Inspect reads the key from
   # ANTHROPIC_API_KEY. The log has no billed cost here, so the "Spent" line uses data/prices.yaml.
+  # No judge: with Inspect 0.3.295, Anthropic's API rejects the judge's schema with a 400 ("For
+  # 'anyOf', 'additionalProperties' is not supported"): Inspect adds additionalProperties to the
+  # two fields that can be null. Judge the log later with another provider (`inspect score`).
   haiku_anthropic_smoke:
     description: one run of the first cell with Claude Haiku through Anthropic's API
     model: anthropic/claude-haiku-5-5
     model_args: {}
-    judge_model: anthropic/claude-haiku-5-5
+    judge_model: null
     limit: 1
     epochs: 1
     max_cost_usd: 0.1
 
   haiku_anthropic_full:
-    description: every cell 60 times with Claude Haiku through Anthropic's API, agent and judge
+    description: every cell 60 times with Claude Haiku through Anthropic's API, without the judge
     model: anthropic/claude-haiku-5-5
     model_args: {}
-    judge_model: anthropic/claude-haiku-5-5
+    judge_model: null
     epochs: 60
     max_cost_usd: 5.0
     estimate_from: haiku_anthropic_smoke
