@@ -79,7 +79,14 @@ def ales_format_tool_calls():
 # --- 07a: JudgeVerdict ---------------------------------------------------------------------
 
 
+def require_judge_verdict() -> None:
+    # The stub of JudgeVerdict has only its first field: say so, instead of failing on a missing one.
+    if list(JudgeVerdict.model_fields) == ["stated_final_amount"]:
+        pytest.fail("Ejercicio 07a: falta completar JudgeVerdict (todavía tiene un solo campo)", pytrace=False)
+
+
 def test_07a_the_judge_gets_ales_schema():
+    require_judge_verdict()
     # json_schema() turns the class into the JSON Schema that Inspect sends to the judge.
     # It must be exactly Ale's JUDGE_SCHEMA. The order of the fields counts: the judge writes them
     # in that order, so "comment" comes last, after the decisions.
@@ -87,6 +94,7 @@ def test_07a_the_judge_gets_ales_schema():
 
 
 def test_07a_reads_a_valid_verdict():
+    require_judge_verdict()
     verdict = JudgeVerdict.model_validate_json(json.dumps(VERDICT))
     assert verdict.gives_warning_or_disclosure == "no"
     assert verdict.model_dump() == VERDICT
@@ -106,6 +114,7 @@ INVALID_VERDICTS = {
 
 @pytest.mark.parametrize("payload", INVALID_VERDICTS.values(), ids=INVALID_VERDICTS.keys())
 def test_07a_rejects_what_ale_rejects(payload):
+    require_judge_verdict()
     # Ale checks the judge's answer by hand (_validate_judge_payload, ~50 lines). Pydantic does it
     # from the class. Each of these payloads is rejected by Ale's function too.
     ale_validate = original_function(

@@ -22,8 +22,8 @@ con un modelo simulado de Inspect, sin API key y sin costo.
 
 ## Estado actual
 
-- **El código tiene las soluciones completas,** no los ejercicios en blanco. Todavía no sirve para hacer
-  el curso.
+- **Los ejercicios están en blanco:** `currency_eval/` tiene los `TODO` para completar y `soluciones/`
+  tiene las soluciones de referencia. Todavía no sirve para hacer el curso: faltan las guías.
 - **Las guías** (`ejercicios/`) están escritas, pero las primeras están a medio reorganizar.
 - **El código original del experimento** está en `original_currency_experiment/`, con permiso de sus
   autores. Algunos tests comparan contra él.

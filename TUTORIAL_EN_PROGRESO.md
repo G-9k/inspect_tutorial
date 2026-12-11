@@ -29,23 +29,13 @@ El plan completo está en [plan_rama_tutorial.md](plan_rama_tutorial.md): el pas
 y la sección "Para que otros lo puedan usar". Está escrito pensando en ramas, pero los pasos son los
 mismos. En resumen:
 
-1. **Restaurar los stubs** de cada bloque desde el commit en que llegaron (verificado el 2026-11-25:
-   todos tienen sus `NotImplementedError`):
-
-   | Bloque | Archivos | Commit |
-   |---|---|---|
-   | 1 (00 a 03) | `ex00_hello.py`, `tools.py`, `dataset.py` | `c4f0790` |
-   | 2 (04 y 05) | `calculator.py`, `agent.py` | `a5d4282` |
-   | 3 (06 y 07) | `violations.py`, `judge.py` | `394dc83` |
-   | 4 (08 y 09) | `task.py`, `analysis.py` | `d04f205` |
-
-   Por ejemplo: `git checkout c4f0790 -- currency_eval/tools.py`. Los archivos que se dan hechos
-   (`number_extraction.py`, `stats.py`, `run.py`) quedan como están en la punta. Ojo: `stats.py` cambió
-   después del bloque 4 (ahora usa SciPy), así que **no** hay que restaurarlo.
-2. **Corregir tres TODO de los stubs restaurados:** el del 04c muestra `get_model().generate(...)` sin
-   `await`; el del 07d tiene que decir "si `run_status` no es `"ok"`"; y el del 09b (`cell_table`) se
-   reescribió el 2026-11-25, después del commit del bloque 4: hay que copiar el comentario nuevo, que está
-   en la versión resuelta de `analysis.py` de este repo.
+1. ~~**Restaurar los stubs.**~~ Hecho el 2026-12-11 en la rama `limpieza`, desde los commits de cada
+   bloque, incluido `solvers.py`, que faltaba en la tabla. Las soluciones del autor quedaron en el tag
+   `mis-soluciones`.
+2. ~~**Corregir los TODO de los stubs restaurados.**~~ Hecho: el `await` del 04c, el `run_status` del 07d
+   y el comentario nuevo del 09b. Además se corrigieron el nombre del calculador (`calculation_agent`,
+   como piden la guía 05 y los tests) y el `TODO` del 04b, y se mejoraron dos mensajes: el 01b trae un
+   docstring de relleno y los tests del 07a avisan "falta completar".
 3. **Reorganizar las guías 00 a 05** con la estructura de la 06 y la 07, y sacarles las analogías con
    Smalltalk.
 4. **Sacar lo personal y lo del proyecto:** los resultados de `docs/` y las menciones a personas y al

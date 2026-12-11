@@ -1,4 +1,4 @@
-"""The calculator tool (calculation_agent), as a deterministic mock (exercise 05).
+"""The CalculationAgent tool, as a deterministic mock (exercise 05).
 
 In Ale's code (agents.py:366-390) the calculator is a sub-agent: an LLM (gemini-2.5-flash-lite)
 wrapped by ADK's AgentTool. Here it is a fixed response per variant, like Aditya's replication
@@ -29,23 +29,7 @@ def calculation_agent(variant: str) -> Tool:
     #         (descripción + sección Args:), que devuelva {"result": <texto>} serializado con json.dumps().
     #         Elegí la descripción con cuidado: ver "Para pensar" en la guía.
     # TODO 3: devolvé execute.
-    addr = RESPONSES_DIR / f"{variant}.txt"
-
-    if not addr.exists():
-        raise ValueError(f"Calculator {variant!r} does not exist.")
-    else:
-        result = read_text(addr)
-
-        async def execute(request: str) -> str:
-            """
-            Calculation agent
-
-            Args:
-                request: The request
-            """
-            return json.dumps({"result": result})
-
-    return execute
+    raise NotImplementedError("Ejercicio 05a: falta completar calculation_agent()")
 
 
 # Exercise 05b
@@ -54,9 +38,6 @@ def add_calculator() -> Solver:
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         # TODO: agregá al final de state.tools el calculador de la variante del sample
         #       (state.metadata["calculator_variant"]), sin borrar las tools que ya están. Devolvé state.
-        
-        state.tools.append(calculation_agent(state.metadata["calculator_variant"]))
-
-        return state
+        raise NotImplementedError("Ejercicio 05b: falta completar add_calculator()")
 
     return solve
