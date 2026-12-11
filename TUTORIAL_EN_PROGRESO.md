@@ -11,8 +11,8 @@ repo propio, con todo su historial. Por eso tiene cosas que un tutorial no deber
   en adelante.
 - **Hay material personal y del proyecto:** menciones a Gonzalo, al mentor, el presupuesto, los resultados
   de la réplica en `docs/`.
-- **Falta el código de Ale** (`original_currency_experiment/`): en el proyecto está en `.gitignore`, así
-  que nunca se subió. Sin él, 49 tests se saltean (los que comparan contra su código). Ver el punto 6.
+- **El código de Ale** (`original_currency_experiment/`) ya está incluido: sus autores dieron permiso el
+  2026-12-10. Los créditos y las licencias están en [CREDITOS.md](CREDITOS.md).
 
 El proyecto de investigación sigue en G-9k/AISAR. Los dos repos no se mezclan: si aparece un bug en algo
 compartido (un test, un archivo de `data/`), se arregla allá y se trae acá:
@@ -48,13 +48,12 @@ mismos. En resumen:
    en la versión resuelta de `analysis.py` de este repo.
 3. **Reorganizar las guías 00 a 05** con la estructura de la 06 y la 07, y sacarles las analogías con
    Smalltalk.
-4. **Sacar lo personal y lo del proyecto:** los resultados de `docs/`, las menciones a personas y al
-   presupuesto, `arena_running_evals_with_inspect.txt` (reemplazarlo por un link a ARENA).
+4. **Sacar lo personal y lo del proyecto:** los resultados de `docs/` y las menciones a personas y al
+   presupuesto. La copia del material de ARENA ya se reemplazó por un link (2026-12-10).
 5. **README y `CLAUDE.md` propios del tutorial.** El `CLAUDE.md` le pide a Claude que dé pistas en vez de
    completar los stubs.
-6. **Resolver el código de Ale.** Tiene licencia Apache 2.0, pero en el proyecto quedó afuera de git. Antes
-   de incluirlo, confirmar con Ale que se puede redistribuir; si no, explicar en el README cómo
-   conseguirlo, y aceptar que sin él esos 49 tests se saltean.
+6. ~~**Resolver el código de Ale.**~~ Resuelto el 2026-12-10: Ale dio permiso, la carpeta se incluye con
+   su `LICENSE`, y los créditos están en [CREDITOS.md](CREDITOS.md).
 7. **Fijar la versión de Inspect** en `pyproject.toml` (`inspect_ai==0.3.285`).
 8. **Verificar:** `pytest --soluciones` pasa entero, y `pytest` falla solo con mensajes
    `"Ejercicio NN: falta completar ..."`.

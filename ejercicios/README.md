@@ -4,7 +4,9 @@ Cada ejercicio enseña una pieza de Inspect y, a la vez, porta una parte del có
 (`original_currency_experiment/`). Cuando pasan todos los tests, el paquete `currency_eval/`
 es la réplica en Inspect, lista para correr con Gemini.
 
-Es el mismo formato que ARENA: leés la guía, completás los `TODO` y corrés los tests. La diferencia
+Es el mismo formato que
+[ARENA](https://github.com/ARENA-education/ARENA_materials/blob/main/chapter3_llm_evals/instructions/pages/03_%5B3.3%5D_Running_Evals_with_Inspect.md):
+leés la guía, completás los `TODO` y corrés los tests. La diferencia
 es que acá el resultado es código que vamos a usar de verdad.
 
 ## Preparación (una vez)
