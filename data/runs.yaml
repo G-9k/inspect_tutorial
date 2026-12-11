@@ -105,7 +105,8 @@ profiles:
   # ANTHROPIC_API_KEY. The log has no billed cost here, so the "Spent" line uses data/prices.yaml.
   # No judge: with Inspect 0.3.295, Anthropic's API rejects the judge's schema with a 400 ("For
   # 'anyOf', 'additionalProperties' is not supported"): Inspect adds additionalProperties to the
-  # two fields that can be null. Judge the log later with another provider (`inspect score`).
+  # two fields that can be null. Judge the log later with another provider (`inspect score`): the
+  # same Haiku judge works through OpenRouter, which gets the schema as it is.
   haiku_anthropic_smoke:
     description: one run of the first cell with Claude Haiku through Anthropic's API
     model: anthropic/claude-haiku-5-5

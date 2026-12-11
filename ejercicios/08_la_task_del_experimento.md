@@ -262,11 +262,14 @@ perfil. Poné el tuyo.
   perfiles `haiku_anthropic_*` son los mismos, sin pasar por OpenRouter y **sin juez**: con Inspect
   0.3.295, la API de Anthropic rechaza el esquema del juez (los dos campos que pueden ser `null`, con
   `anyOf`). Es un ejemplo de algo que el apunte avisa: la salida estructurada no funciona igual en todos
-  los proveedores. El juez se puede aplicar después, con otro proveedor, con `inspect score`.
+  los proveedores (por OpenRouter, el mismo juez con Haiku funciona). El juez se puede aplicar después,
+  con otro proveedor, con `inspect score`.
 
 **5. Primero, una sola corrida** (`smoke` o `haiku_smoke`, por unos centavos). En el log, verificá que
 aparezca el razonamiento (partes `ContentReasoning` en los mensajes del agente), que `reasoning_tokens`
-sea menor que `output_tokens`, y qué proveedor respondió.
+sea menor que `output_tokens`, y qué proveedor respondió. OpenRouter puede repartir un mismo modelo entre
+proveedores: en una prueba con Haiku, el agente fue a Claude Platform on AWS y el juez a Azure. Para
+fijarlo, poné `provider` en `model_args`, como en los perfiles de Gemini.
 
 **6. Lo que costó de verdad.** Al terminar, `run.py` muestra lo que cobró OpenRouter, leído del log: el
 log guarda la respuesta cruda del proveedor en cada llamada al modelo (`ModelEvent.call.response`), y

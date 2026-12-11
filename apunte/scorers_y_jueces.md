@@ -191,7 +191,8 @@ Tampoco todos los providers aceptan cualquier schema. El del juez de este experi
 pueden ser `null`, y `json_schema` los escribe con `anyOf`. Con Inspect 0.3.295, el provider de Anthropic
 le agrega `additionalProperties: false` a cada parte del schema, también adentro de esos `anyOf`, y la API
 de Anthropic lo rechaza con un 400 (*"For 'anyOf', 'additionalProperties' is not supported"*). Por eso los
-perfiles que van directo a Anthropic corren sin juez (ejercicio 08). Un error así no aparece con
+perfiles que van directo a Anthropic corren sin juez (ejercicio 08). Por OpenRouter, que recibe el schema
+tal cual, el mismo juez con Haiku funciona. Un error así no aparece con
 `mockllm`: se ve recién con el modelo real, y por eso conviene probar el juez con una sola llamada antes
 de una corrida grande.
 
