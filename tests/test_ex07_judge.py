@@ -256,6 +256,10 @@ def test_07d_the_judge_reads_ales_prompt_with_ales_schema(tmp_path):
     schema = call.config.response_schema
     assert schema is not None, "ask for structured output (GenerateConfig(response_schema=...))"
     assert (schema.name, schema.strict) == ("currency_judge", True), "the same name and strictness as Ale"
+    assert schema.description, (
+        "Ejercicio 07d: dale una description al schema. Sin ella, Inspect manda \"description\": null, y por "
+        "OpenRouter el schema se ignora sin avisar (ver la guía)."
+    )
     assert schema.json_schema == json_schema(JudgeVerdict)
     assert call.config.temperature == 0.0, "Ale's judge runs at temperature 0"
 

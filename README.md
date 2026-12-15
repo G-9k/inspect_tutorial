@@ -111,8 +111,10 @@ haga de tutor: que te dé pistas de a poco y no te resuelva los ejercicios.
   solución, y no están probadas.
 - **La corrida paga del 08** se probó con Gemini 3.1 Pro. Con Claude Haiku anduvo una corrida suelta por
   OpenRouter (`haiku_smoke`) y otra por la API de Anthropic (`haiku_anthropic_smoke`). Haiku como juez
-  funciona por OpenRouter; por la API de Anthropic no, porque Inspect 0.3.295 arma un esquema que
-  Anthropic rechaza. Las corridas completas con Haiku todavía no se probaron.
+  respondió bien por OpenRouter en una llamada de prueba, hecha antes de que el schema del juez llevara
+  `description` (ver la guía 07); con la `description`, falta probarlo. Por la API de Anthropic no anda,
+  porque Inspect 0.3.295 arma un esquema que Anthropic rechaza. Las corridas completas con Haiku todavía
+  no se probaron.
 - Todo está verificado con **Inspect 0.3.295**, la versión que fija `pyproject.toml`. Inspect cambia
   seguido: con otra versión, algo puede no coincidir.
 

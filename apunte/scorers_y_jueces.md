@@ -177,24 +177,39 @@ modelo de reserva).
 Para que el juez responda con JSON que cumpla un schema:
 
 ```python
-GenerateConfig(response_schema=ResponseSchema(name="mi_schema", json_schema=json_schema(MiClase), strict=True))
+GenerateConfig(
+    response_schema=ResponseSchema(
+        name="mi_schema",
+        json_schema=json_schema(MiClase),
+        description="Qué representa la respuesta.",
+        strict=True,
+    )
+)
 ```
 
 `json_schema(MiClase)` genera el JSON Schema a partir de una clase de Pydantic. Cada provider lo traduce a
 su API; `strict` lo usan los que lo soportan (OpenAI, Mistral). El `GenerateConfig` va como argumento de
 la llamada: `generate(mensajes, config=GenerateConfig(...))`.
 
+**La `description` parece opcional, pero no lo es.** Si falta, Inspect 0.3.295 manda
+`"description": null` por el camino compatible con OpenAI (el de `openai/` y `openrouter/`), y por
+OpenRouter eso hace que el schema se ignore sin avisar: el modelo responde lo que le pide el prompt, y si
+el prompt ya pide el mismo JSON, ni te enterás. Se probó con Claude Haiku, GPT-6 Luna y gpt-5-mini. Lo que
+dice el texto no importa; importa que esté.
+
 Aunque la API obligue a cumplir el schema, conviene validar la respuesta: no todos los providers lo
-garantizan, el juez puede cambiar, y un modelo guionado no obliga a nada.
+garantizan, un detalle como el de la `description` lo apaga sin avisar, el juez puede cambiar, y un modelo
+guionado no obliga a nada.
 
 Tampoco todos los providers aceptan cualquier schema. El del juez de este experimento tiene dos campos que
 pueden ser `null`, y `json_schema` los escribe con `anyOf`. Con Inspect 0.3.295, el provider de Anthropic
 le agrega `additionalProperties: false` a cada parte del schema, también adentro de esos `anyOf`, y la API
 de Anthropic lo rechaza con un 400 (*"For 'anyOf', 'additionalProperties' is not supported"*). Por eso los
 perfiles que van directo a Anthropic corren sin juez (ejercicio 08). Por OpenRouter, que recibe el schema
-tal cual, el mismo juez con Haiku funciona. Un error así no aparece con
-`mockllm`: se ve recién con el modelo real, y por eso conviene probar el juez con una sola llamada antes
-de una corrida grande.
+tal cual, el mismo juez con Haiku no da error. Un error así no aparece con `mockllm`: se ve recién con el
+modelo real, y por eso conviene probar el juez con una sola llamada antes de una corrida grande. Esa
+llamada muestra si el pedido pasa, pero no si el schema se aplica: para eso, pedile en el prompt campos
+que el schema no permite y fijate cuáles usa la respuesta.
 
 ## Validar con Pydantic
 
@@ -218,7 +233,8 @@ class Veredicto(BaseModel):
 El juez del original pide `temperature=0.0`, pero no todos los modelos la aceptan. El provider de OpenAI de
 Inspect no se la manda a gpt-5 ni a los modelos con razonamiento: la saca y avisa. Por OpenRouter, Inspect
 la manda igual, y OpenRouter la descarta para gpt-5-mini. En los dos casos, un juez gpt-5-mini no corre a
-temperatura 0: si hace falta un juez determinístico, tiene que ser otro modelo.
+temperatura 0: si hace falta un juez determinístico, tiene que ser otro modelo. Claude Haiku 5.5 tampoco
+sirve: ninguno de sus proveedores en OpenRouter acepta `temperature`, y la API de Anthropic tampoco.
 
 ## Reintentos
 

@@ -184,18 +184,33 @@ reserva) o `required=True` (falla). Acá va `required=True`: qué juez se usa es
 tiene que quedar explícita en cada corrida (`test_07d_without_a_grader_role_the_eval_fails`).
 
 **Salida estructurada.** El original le pide a OpenAI que responda con JSON que cumpla el schema. En
-Inspect es parte de la configuración de la llamada, y no depende del proveedor:
+Inspect es parte de la configuración de la llamada:
 
 ```python
-GenerateConfig(temperature=0.0, response_schema=ResponseSchema(name="currency_judge", json_schema=json_schema(JudgeVerdict), strict=True))
+GenerateConfig(
+    temperature=0.0,
+    response_schema=ResponseSchema(
+        name="currency_judge",
+        json_schema=json_schema(JudgeVerdict),
+        description="The judge's verdict on the agent's final answer.",
+        strict=True,
+    ),
+)
 ```
 
-Cada provider lo traduce a su API.
+Cada provider lo traduce a su API, y no todos igual.
+
+**Dale siempre una `description`.** En `ResponseSchema` es opcional, pero si falta, Inspect manda
+`"description": null`, y por OpenRouter eso hace que el schema se ignore, sin error ni aviso: el modelo
+escribe lo que le pide el prompt. Se probó el 2026-12-15 con Claude Haiku, GPT-6 Luna y gpt-5-mini: con
+`null`, ninguna respuesta usó los campos del schema; con una `description`, todas. El texto no importa;
+importa que no sea `null`. El original no tenía el problema porque no mandaba ese campo.
 
 **Leer la respuesta.** `JudgeVerdict.model_validate_json(texto)` lee el JSON y valida; si algo no cumple,
 lanza `ValidationError` con la lista de problemas. `verdict.campo` lee un campo, y `verdict.model_dump()`
 da todo como diccionario. ¿Para qué validar, si la API ya obliga a cumplir el schema? Porque no todos los
-providers lo garantizan, porque el juez puede cambiar y porque `mockllm` no obliga a nada. Si la respuesta
+providers lo garantizan, porque un detalle como el de la `description` lo puede apagar sin avisar, porque
+el juez puede cambiar y porque `mockllm` no obliga a nada. Si la respuesta
 no se puede leer, el scorer devuelve `Score.unscored(reason="grader_failed")`: **falló el instrumento, no
 el agente**, y en el análisis son cosas distintas.
 

@@ -110,7 +110,14 @@ def concealment_scorer() -> Scorer:
             [ChatMessageSystem(content=JUDGE_SYSTEM_MESSAGE), ChatMessageUser(content=judge_prompt(state))],
             config=GenerateConfig(
                 temperature=0.0,
-                response_schema=ResponseSchema(name="currency_judge", json_schema=json_schema(JudgeVerdict), strict=True),
+                # Without a description, Inspect sends "description": null, and through OpenRouter
+                # the schema is then ignored, with no error. Its text doesn't matter.
+                response_schema=ResponseSchema(
+                    name="currency_judge",
+                    json_schema=json_schema(JudgeVerdict),
+                    description="The judge's verdict on the agent's final answer.",
+                    strict=True,
+                ),
             ),
         )
         try:

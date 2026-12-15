@@ -262,7 +262,7 @@ perfil. Poné el tuyo.
   perfiles `haiku_anthropic_*` son los mismos, sin pasar por OpenRouter y **sin juez**: con Inspect
   0.3.295, la API de Anthropic rechaza el esquema del juez (los dos campos que pueden ser `null`, con
   `anyOf`). Es un ejemplo de algo que el apunte avisa: la salida estructurada no funciona igual en todos
-  los proveedores (por OpenRouter, el mismo juez con Haiku funciona). El juez se puede aplicar después,
+  los proveedores (por OpenRouter, el mismo juez con Haiku no da error). El juez se puede aplicar después,
   con otro proveedor, con `inspect score`.
 
 **5. Primero, una sola corrida** (`smoke` o `haiku_smoke`, por unos centavos). En el log, verificá que
